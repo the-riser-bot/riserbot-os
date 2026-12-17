@@ -1,0 +1,3 @@
+# eth0 與 wlan0 交由 NetworkManager (nmcli) 管理
+auto lo
+iface lo inet loopback

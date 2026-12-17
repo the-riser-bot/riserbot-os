@@ -1,0 +1,16 @@
+# Raspberry Pi 3 / 3+ / Zero 2 W / 4 / 400 / CM4 / 5 通用 64-bit 設定
+arm_64bit=1
+enable_uart=1
+
+# 自動偵測官方 MIPI DSI 螢幕與背光裝置
+display_auto_detect=1
+
+# 啟用標準 KMS 顯示驅動 (相容 RPi 3/4/5)
+dtoverlay=vc4-kms-v3d
+max_framebuffers=2
+
+# 針對 RPi 4 / 5 確保 USB / PCIe 與電源設定正常
+[pi4]
+arm_boost=1
+
+[all]

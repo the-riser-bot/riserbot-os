@@ -1,0 +1,34 @@
+#!/bin/sh
+# Start/stop SWUpdate Daemon (A/B OTA & Browser Web UI)
+
+DAEMON="/usr/bin/swupdate"
+PIDFILE="/var/run/swupdate.pid"
+
+case "$1" in
+    start)
+        printf "Starting swupdate: "
+        if grep -q "root=/dev/mmcblk0p2" /proc/cmdline; then
+            SEL="stable,copy2"
+        else
+            SEL="stable,copy1"
+        fi
+        start-stop-daemon -S -q -b -m -p "$PIDFILE" -x "$DAEMON" -- \
+            -v -e "$SEL" -w "-r /var/www/swupdate -p 8080"
+        [ $? = 0 ] && echo "OK" || echo "FAIL"
+        ;;
+    stop)
+        printf "Stopping swupdate: "
+        start-stop-daemon -K -q -p "$PIDFILE"
+        rm -f "$PIDFILE"
+        echo "OK"
+        ;;
+    restart|reload)
+        "$0" stop
+        sleep 1
+        "$0" start
+        ;;
+    *)
+        echo "Usage: $0 {start|stop|restart}"
+        exit 1
+        ;;
+esac
