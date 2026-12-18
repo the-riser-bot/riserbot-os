@@ -1,0 +1,36 @@
+#!/bin/sh
+# Start/stop riserbot-frontend (Slint touch UI, full screen on DRM/KMS)
+# Starts after S95riserbotd (the backend); it also keeps retrying if the socket is not there yet.
+# Log: /var/log/riserbot-frontend.log
+
+DAEMON="/usr/bin/riserbot-frontend"
+PIDFILE="/var/run/riserbot-frontend.pid"
+LOG="/var/log/riserbot-frontend.log"
+SOCK="/run/riserbot/frontend.sock"
+
+case "$1" in
+    start)
+        printf "Starting riserbot-frontend: "
+        mkdir -p /var/log
+        [ -S "$SOCK" ] || printf "(no %s yet, the UI will keep retrying) " "$SOCK"
+        # exec makes the pid recorded by -m the pid of the frontend itself; the shell sets the environment and the log
+        start-stop-daemon -S -q -b -m -p "$PIDFILE" -x /bin/sh -- -c \
+            "SLINT_BACKEND=linuxkms exec $DAEMON --backend socket=$SOCK >>$LOG 2>&1"
+        [ $? = 0 ] && echo "OK" || echo "FAIL"
+        ;;
+    stop)
+        printf "Stopping riserbot-frontend: "
+        start-stop-daemon -K -q -p "$PIDFILE"
+        rm -f "$PIDFILE"
+        echo "OK"
+        ;;
+    restart|reload)
+        "$0" stop
+        sleep 1
+        "$0" start
+        ;;
+    *)
+        echo "Usage: $0 {start|stop|restart}"
+        exit 1
+        ;;
+esac

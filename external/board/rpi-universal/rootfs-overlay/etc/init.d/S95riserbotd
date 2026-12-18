@@ -1,0 +1,45 @@
+#!/bin/sh
+# Start/stop riserbotd (RiserBot hub: UI socket, desktop agent :8000, Wi-Fi, pomodoro, ...)
+# Order: S95riserbotd starts first, S96riserbot-frontend after it; shutdown runs in the reverse order.
+# Config: /etc/riserbot/config.json (created on the first change; set agent.token there for the desktop agent)
+# Log:    /var/log/riserbotd.log
+
+DAEMON="/usr/bin/riserbotd"
+PIDFILE="/var/run/riserbotd.pid"
+LOG="/var/log/riserbotd.log"
+SOCK="/run/riserbot/frontend.sock"
+
+case "$1" in
+    start)
+        printf "Starting riserbotd: "
+        mkdir -p /run/riserbot /etc/riserbot /var/log
+        # exec makes the pid recorded by -m the pid of riserbotd itself; the shell only redirects the log (it would be lost with -b)
+        start-stop-daemon -S -q -b -m -p "$PIDFILE" -x /bin/sh -- -c "exec $DAEMON >>$LOG 2>&1"
+        if [ $? != 0 ]; then
+            echo "FAIL"
+            exit 1
+        fi
+        # The frontend connects to this socket; wait up to 10 s for it so S96riserbot-frontend does not start too early
+        i=0
+        while [ ! -S "$SOCK" ] && [ "$i" -lt 20 ]; do
+            sleep 0.5
+            i=$((i + 1))
+        done
+        [ -S "$SOCK" ] && echo "OK" || echo "FAIL (no $SOCK after 10 s, see $LOG)"
+        ;;
+    stop)
+        printf "Stopping riserbotd: "
+        start-stop-daemon -K -q -p "$PIDFILE"
+        rm -f "$PIDFILE"
+        echo "OK"
+        ;;
+    restart|reload)
+        "$0" stop
+        sleep 1
+        "$0" start
+        ;;
+    *)
+        echo "Usage: $0 {start|stop|restart}"
+        exit 1
+        ;;
+esac

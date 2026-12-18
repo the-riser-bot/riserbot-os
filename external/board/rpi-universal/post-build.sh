@@ -47,6 +47,10 @@ rm -f "${TARGET_DIR}/etc/init.d/S80swupdate"
 chmod +x "${TARGET_DIR}/etc/init.d/S90swupdate" \
          "${TARGET_DIR}/usr/local/bin/swupdate-postinstall.sh"
 
+echo ">>> [post-build] Setting riserbotd (S95) and riserbot-frontend (S96) to start at boot, backend first..."
+chmod +x "${TARGET_DIR}/etc/init.d/S95riserbotd" \
+         "${TARGET_DIR}/etc/init.d/S96riserbot-frontend"
+
 echo ">>> [post-build] Setting up device info (S85deviceinfo -> /tmp/info.json)..."
 chmod +x "${TARGET_DIR}/etc/init.d/S85deviceinfo"
 mkdir -p "${TARGET_DIR}/var/www/swupdate"
