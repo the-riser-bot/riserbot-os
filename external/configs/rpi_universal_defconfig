@@ -5,10 +5,11 @@ BR2_PER_PACKAGE_DIRECTORIES=y
 BR2_aarch64=y
 BR2_cortex_a53=y
 
-# 預編譯 Toolchain (Bootlin AArch64 glibc stable)
+# 預編譯 Toolchain (Bootlin AArch64 glibc bleeding-edge)
 BR2_TOOLCHAIN_EXTERNAL=y
 BR2_TOOLCHAIN_EXTERNAL_BOOTLIN=y
-BR2_TOOLCHAIN_EXTERNAL_BOOTLIN_AARCH64_GLIBC_STABLE=y
+# stable 工具鏈的 kernel headers 只有 4.19，NetworkManager 需要 >= 4.20 (否則會被 Buildroot 靜默丟掉)
+BR2_TOOLCHAIN_EXTERNAL_BOOTLIN_AARCH64_GLIBC_BLEEDING_EDGE=y
 
 # BusyBox Init、eudev 與 Shell 設定
 BR2_INIT_BUSYBOX=y
@@ -86,10 +87,10 @@ BR2_PACKAGE_FONTCONFIG=y
 # 繁體中文字型 (前端預設語言 zh_TW)
 BR2_PACKAGE_WQY_ZENHEI=y
 
-# Rootfs 映像檔設定 (ext4 768MB，容納 Mesa3D 並支援 A/B 分區)
+# Rootfs 映像檔設定 (ext4 512MB，容納 Mesa3D 並支援 A/B 分區)
 BR2_TARGET_ROOTFS_EXT2=y
 BR2_TARGET_ROOTFS_EXT2_4=y
-BR2_TARGET_ROOTFS_EXT2_SIZE="768M"
+BR2_TARGET_ROOTFS_EXT2_SIZE="512M"
 # BR2_TARGET_ROOTFS_TAR is not set
 
 # Host 打包與 SDK 工具 (CMake >= 3.21, genimage, dosfstools, mtools, xz)
