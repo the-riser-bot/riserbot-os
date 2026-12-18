@@ -1,1 +1,2 @@
-# Custom Kconfig options can be added here
+source "$BR2_EXTERNAL_RPI_UNIVERSAL_PATH/package/riserbotd/Config.in"
+source "$BR2_EXTERNAL_RPI_UNIVERSAL_PATH/package/riserbot-frontend/Config.in"

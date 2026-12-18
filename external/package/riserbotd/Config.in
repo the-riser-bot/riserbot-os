@@ -1,0 +1,8 @@
+config BR2_PACKAGE_RISERBOTD
+	bool "riserbotd"
+	depends on BR2_TOOLCHAIN_HAS_THREADS
+	help
+	  RiserBot hub daemon: UI IPC socket, desktop agent channel (:8000),
+	  config, pomodoro, Wi-Fi, weather, calendar.
+
+	  https://github.com/the-riser-bot/riserbot-backend

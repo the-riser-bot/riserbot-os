@@ -1,0 +1,17 @@
+config BR2_PACKAGE_RISERBOT_FRONTEND
+	bool "riserbot-frontend"
+	depends on BR2_INSTALL_LIBSTDCPP
+	depends on BR2_TOOLCHAIN_HAS_THREADS
+	depends on BR2_PACKAGE_HOST_RUSTC_TARGET_ARCH_SUPPORTS
+	select BR2_PACKAGE_HOST_RUSTC
+	select BR2_PACKAGE_MESA3D
+	select BR2_PACKAGE_MESA3D_OPENGL_EGL
+	select BR2_PACKAGE_MESA3D_GBM
+	select BR2_PACKAGE_LIBINPUT
+	select BR2_PACKAGE_LIBXKBCOMMON
+	select BR2_PACKAGE_FONTCONFIG
+	help
+	  RiserBot touch UI (C++17 + Slint, linuxkms). Talks to riserbotd
+	  over /run/riserbot/frontend.sock.
+
+	  https://github.com/the-riser-bot/riserbot-frontend

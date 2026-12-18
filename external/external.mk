@@ -1,1 +1,1 @@
-# Custom packages can be sourced here
+include $(sort $(wildcard $(BR2_EXTERNAL_RPI_UNIVERSAL_PATH)/package/*/*.mk))
