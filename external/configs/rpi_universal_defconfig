@@ -19,7 +19,9 @@ BR2_PACKAGE_BUSYBOX_SHOW_OTHERS=y
 BR2_TARGET_GENERIC_HOSTNAME="riserbot-os"
 BR2_TARGET_GENERIC_ISSUE="=== The Riserbot OS ==="
 BR2_TARGET_GENERIC_ROOT_PASSWD="riserbot99"
-BR2_TARGET_GENERIC_GETTY_PORT="ttyAMA0"
+# No serial getty: ttyAMA0 is the Bluetooth UART on Pi 3/4/Zero 2 W and ttyAMA10 on Pi 5, so a fixed "getty ttyAMA0" respawns with
+# errors forever on some boards. Log in over SSH (or tty1); to get a serial console back, set BR2_TARGET_GENERIC_GETTY=y with the right port.
+# BR2_TARGET_GENERIC_GETTY is not set
 
 # Timezone (the frontend clock and backend night dimming both use local time)
 BR2_TARGET_TZ_INFO=y
