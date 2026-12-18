@@ -30,3 +30,8 @@ echo ">>> [post-build] 設定 init.d 與腳本執行權限..."
 rm -f "${TARGET_DIR}/etc/init.d/S80swupdate"
 chmod +x "${TARGET_DIR}/etc/init.d/S90swupdate" \
          "${TARGET_DIR}/usr/local/bin/swupdate-postinstall.sh"
+
+echo ">>> [post-build] 設定裝置資訊 (S85deviceinfo -> /tmp/info.json)..."
+chmod +x "${TARGET_DIR}/etc/init.d/S85deviceinfo"
+mkdir -p "${TARGET_DIR}/var/www/swupdate"
+ln -sf /tmp/info.json "${TARGET_DIR}/var/www/swupdate/info.json"

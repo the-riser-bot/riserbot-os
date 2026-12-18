@@ -1,0 +1,39 @@
+#!/bin/sh
+# 開機時產生裝置資訊 JSON，供 SWUpdate 網頁 (/info.json) 顯示
+# /var/www/swupdate/info.json 由 post-build.sh 連結到 /tmp/info.json
+
+OUT="/tmp/info.json"
+
+# 去掉 NUL、引號、反斜線與換行，避免破壞 JSON
+clean() { tr -d '\000"\\\r' | tr '\n' ' ' | sed 's/ *$//'; }
+
+case "$1" in
+    start)
+        board=$(cat /proc/device-tree/model 2>/dev/null | clean)
+        [ -n "$board" ] || board="Unknown"
+
+        cpu=$(sed -n 's/^model name[[:space:]]*:[[:space:]]*//p' /proc/cpuinfo | head -n1 | clean)
+        [ -n "$cpu" ] || cpu=$(sed -n 's/^Hardware[[:space:]]*:[[:space:]]*//p' /proc/cpuinfo | head -n1 | clean)
+        [ -n "$cpu" ] || cpu="Unknown"
+        cores=$(grep -c '^processor' /proc/cpuinfo)
+        [ "${cores:-0}" -gt 0 ] && cpu="$cpu x$cores"
+
+        mem_kb=$(sed -n 's/^MemTotal:[[:space:]]*\([0-9]*\).*/\1/p' /proc/meminfo)
+        ram="$(( (${mem_kb:-0} + 512) / 1024 )) MB"
+
+        host=$(hostname | clean)
+
+        version=$(sed -n 's/^PRETTY_NAME=//p' /etc/os-release 2>/dev/null | tr -d '"' | clean)
+        [ -n "$version" ] || version="Unknown"
+
+        printf '{"board":"%s","cpu":"%s","ram":"%s","device":"%s","version":"%s"}\n' \
+            "$board" "$cpu" "$ram" "$host" "$version" > "$OUT"
+        ;;
+    stop|restart|reload)
+        ;;
+    *)
+        echo "Usage: $0 {start|stop|restart}"
+        exit 1
+        ;;
+esac
+exit 0
