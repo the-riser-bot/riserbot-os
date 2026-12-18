@@ -10,9 +10,9 @@
 #
 ################################################################################
 
-RISERBOT_FRONTEND_VERSION = v0.6.1
-# First 6 characters of the commit the tag points to (shown as v0.6.1-<commit> in the About page)
-RISERBOT_FRONTEND_COMMIT = f5424c
+RISERBOT_FRONTEND_VERSION = v0.6.2
+# First 6 characters of the commit the tag points to (shown as v0.6.2-<commit> in the About page)
+RISERBOT_FRONTEND_COMMIT = b8734b
 # The GitHub tarball leaves the submodules (external/contracts, external/ui-common: fonts etc.) empty, so clone with git
 RISERBOT_FRONTEND_SITE = https://github.com/the-riser-bot/riserbot-frontend.git
 RISERBOT_FRONTEND_SITE_METHOD = git
