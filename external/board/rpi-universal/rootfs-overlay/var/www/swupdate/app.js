@@ -1,12 +1,12 @@
 /*
-  SWUpdate OTA 更新頁的行為：上傳更新包、顯示進度與訊息、重新開機
+  SWUpdate OTA update page behavior: upload the update package, show progress and messages, reboot
   Choose File ─> Update ─> POST /upload (multipart/form-data)
-  WebSocket /ws ─> message(log 窗) / status(狀態) / step(進度條)
-  更新成功後 ─> Restart ─> POST /restart
+  WebSocket /ws ─> message(log window) / status(status) / step(progress bar)
+  After a successful update ─> Restart ─> POST /restart
 */
 const $ = (id) => document.getElementById(id);
-let working = false;    // 上傳中
-let running = false;    // SWUpdate 正在安裝
+let working = false;    // uploading
+let running = false;    // SWUpdate is installing
 let ws = null;
 let connected = false;
 let restarting = false;
@@ -121,7 +121,7 @@ function upload(file) {
 
 $("choose").addEventListener("click", () => $("file").click());
 
-// 收合時無法捲動，展開時補捲到最新的訊息
+// Cannot scroll while collapsed; scroll to the latest message when expanded
 $("logbox").addEventListener("toggle", () => { $("log").scrollTop = $("log").scrollHeight; });
 
 $("file").addEventListener("change", () => {
@@ -169,7 +169,7 @@ $("restart").addEventListener("click", async () => {
 
 connect();
 
-// 裝置資訊：開機時由 S85deviceinfo 產生 /info.json
+// Device info: generated at boot by S85deviceinfo as /info.json
 fetch("/info.json", { cache: "no-store" })
   .then((r) => (r.ok ? r.json() : Promise.reject()))
   .then((info) => {

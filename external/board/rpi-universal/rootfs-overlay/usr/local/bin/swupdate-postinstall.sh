@@ -2,7 +2,7 @@
 set -eu
 
 # SWUpdate shellscript hook:
-# sw-description 會以 `swupdate-postinstall.sh postinst <target_dev>` 呼叫
+# sw-description invokes it as `swupdate-postinstall.sh postinst <target_dev>`
 ACTION="${1:-}"
 TARGET_DEV="${2:-}"
 
@@ -11,7 +11,7 @@ if [ "${ACTION}" != "postinst" ]; then
 fi
 
 if [ -z "${TARGET_DEV}" ]; then
-    echo "錯誤：未指定目標 rootfs 分割區"
+    echo "Error: target rootfs partition not specified"
     exit 1
 fi
 
@@ -22,12 +22,12 @@ fi
 
 CMDLINE_FILE="${BOOT_MNT}/cmdline.txt"
 if [ ! -f "${CMDLINE_FILE}" ]; then
-    echo "錯誤：找不到 ${CMDLINE_FILE}"
+    echo "Error: not found: ${CMDLINE_FILE}"
     exit 1
 fi
 
-# 切換 root= 至剛寫入的 A/B 分割區
+# Switch root= to the A/B partition just written
 sed -i "s|root=/dev/mmcblk0p[0-9]*|root=${TARGET_DEV}|g" "${CMDLINE_FILE}"
 sync
 
-echo "SWUpdate 完成：下次開機將切換至 ${TARGET_DEV}"
+echo "SWUpdate complete: next boot will switch to ${TARGET_DEV}"

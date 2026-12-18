@@ -1,6 +1,6 @@
 name: Build riserbot-os
 
-# 完整編譯需要數小時，所以只在手動執行或推 v* tag 時跑
+# A full build takes hours, so it only runs manually or when a v* tag is pushed
 on:
   workflow_dispatch:
   push:
@@ -18,7 +18,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 350
     env:
-      TZ: Asia/Taipei # 檔名的編譯日期用台灣時間
+      TZ: Asia/Taipei # build date in file names uses Taiwan time
     steps:
       - uses: actions/checkout@v4
 

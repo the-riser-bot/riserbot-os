@@ -7,18 +7,18 @@ RPI_FW_DIR="${RPI_PREBUILT_FW_DIR:-${BR2_EXTERNAL_RPI_UNIVERSAL_PATH}/../out/rpi
 BOOT_STAGE_DIR="${BINARIES_DIR}/rpi-boot"
 GENIMAGE_TMP="${BUILD_DIR}/genimage.tmp"
 
-echo ">>> [post-image] 整理 Raspberry Pi 3/4/5 64-bit Boot 檔案..."
+echo ">>> [post-image] Preparing Raspberry Pi 3/4/5 64-bit boot files..."
 rm -rf "${BOOT_STAGE_DIR}"
 mkdir -p "${BOOT_STAGE_DIR}/overlays"
 
 # Bootloader / Firmware
 cp -f "${RPI_FW_DIR}/boot/bootcode.bin" "${BOOT_STAGE_DIR}/"
-# 只放標準韌體 (start.elf = RPi 3/Zero2W, start4.elf = RPi 4/400/CM4)，不含 _x / _db / _cd 變體
+# Standard firmware only (start.elf = RPi 3/Zero2W, start4.elf = RPi 4/400/CM4); no _x / _db / _cd variants
 for f in start.elf start4.elf fixup.dat fixup4.dat; do
     cp -f "${RPI_FW_DIR}/boot/${f}" "${BOOT_STAGE_DIR}/"
 done
 
-# 64-bit Kernel (kernel8.img 給 RPi 3/4/Zero2W, kernel_2712.img 給 RPi 5)
+# 64-bit kernel (kernel8.img for RPi 3/4/Zero2W, kernel_2712.img for RPi 5)
 cp -f "${RPI_FW_DIR}/boot/kernel8.img" "${BOOT_STAGE_DIR}/"
 cp -f "${RPI_FW_DIR}/boot/kernel_2712.img" "${BOOT_STAGE_DIR}/"
 
@@ -34,8 +34,8 @@ cp -a "${RPI_FW_DIR}/boot/overlays/"* "${BOOT_STAGE_DIR}/overlays/"
 cp -f "${BOARD_DIR}/config.txt" "${BOOT_STAGE_DIR}/config.txt"
 cp -f "${BOARD_DIR}/cmdline.txt" "${BOOT_STAGE_DIR}/cmdline.txt"
 
-echo ">>> [post-image] 產生動態 genimage.cfg (包含所有 DTB 與 Overlays)..."
-# 使用 genimage 搭配完整 rpi-boot 目錄建立 boot.vfat
+echo ">>> [post-image] Generating dynamic genimage.cfg (including all DTBs and overlays)..."
+# Build boot.vfat with genimage from the full rpi-boot directory
 GENIMAGE_CFG="${BINARIES_DIR}/genimage-full.cfg"
 cat > "${GENIMAGE_CFG}" <<EOF
 image boot.vfat {
@@ -78,10 +78,10 @@ genimage \
     --outputpath "${BINARIES_DIR}" \
     --config "${GENIMAGE_CFG}"
 
-echo ">>> [post-image] 壓縮 riserbot-os.img -> riserbot-os.img.xz..."
+echo ">>> [post-image] Compressing riserbot-os.img -> riserbot-os.img.xz..."
 xz -T0 -9 -f -k "${BINARIES_DIR}/riserbot-os.img"
 
-echo ">>> [post-image] 打包 SWUpdate 映像檔 (riserbot-os.swu)..."
+echo ">>> [post-image] Packaging SWUpdate image (riserbot-os.swu)..."
 SWU_STAGE_DIR="${BINARIES_DIR}/swu-stage"
 rm -rf "${SWU_STAGE_DIR}"
 mkdir -p "${SWU_STAGE_DIR}"
@@ -95,4 +95,4 @@ cp -f "${BOARD_DIR}/rootfs-overlay/usr/local/bin/swupdate-postinstall.sh" "${SWU
     printf "sw-description\nrootfs.ext4.gz\nswupdate-postinstall.sh\n" | cpio -ov -H crc > "${BINARIES_DIR}/riserbot-os.swu"
 )
 
-echo ">>> [post-image] 完成！"
+echo ">>> [post-image] Done!"

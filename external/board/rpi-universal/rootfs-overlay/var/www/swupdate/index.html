@@ -1,8 +1,8 @@
 <!doctype html>
 <!--
-  SWUpdate OTA 更新頁（行為在 app.js）
-  Choose File ─> Update ─> POST /upload ; WebSocket /ws 回報進度與訊息
-  更新成功後 ─> POST /restart
+  SWUpdate OTA update page (behavior lives in app.js)
+  Choose File ─> Update ─> POST /upload ; WebSocket /ws reports progress and messages
+  After a successful update ─> POST /restart
 -->
 <html lang="en">
 <head>
@@ -12,15 +12,15 @@
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="/pure-min.css">
   <style>
-    :root { color-scheme: light; --accent: #0ea5e9; /* 天藍色 */
-            --on-accent: #fff; /* 天藍底上的文字 */ }
+    :root { color-scheme: light; --accent: #0ea5e9; /* sky blue */
+            --on-accent: #fff; /* text on the sky-blue background */ }
     body { background: #fff; color: #1f2933; margin: 0; }
     main { max-width: 40rem; margin: 0 auto; padding: 1.5rem 1rem; }
-    /* 區塊外框：Pure.css 沒有對應元件，框線顏色沿用 pure-table */
+    /* Block border: Pure.css has no matching component, so the border color reuses pure-table's */
     .panel { margin-bottom: 1rem; padding: 0 1rem 1rem; border: 1px solid #cbcbcb;
              border-radius: 4px; }
     .panel .row { margin-bottom: 0; }
-    /* 進度條疊兩層同樣的文字：底層深字，上層天藍底白字依百分比裁切 */
+    /* The progress bar stacks two copies of the text: dark text underneath, white text on sky blue on top, clipped by percentage */
     .bar { --percent: 0; position: relative; height: 2.2rem; margin: 1.25rem 0;
            overflow: hidden; border: 1px solid #ccc; border-radius: 1.2rem;
            background: #fafafa; }
@@ -37,9 +37,9 @@
                      color: var(--on-accent); font-size: 1.05rem; }
     #filename { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis;
                 white-space: nowrap; }
-    /* 標題列就是開關：箭頭朝下表示收合，朝上表示展開 */
+    /* The title row is the toggle: arrow down = collapsed, arrow up = expanded */
     .logbox:not([open]) { padding-bottom: 0; }
-    .logbox summary { display: block; cursor: pointer; }  /* block：拿掉預設三角形 */
+    .logbox summary { display: block; cursor: pointer; }  /* block: removes the default triangle */
     .logbox summary::-webkit-details-marker { display: none; }
     .logbox h4 { display: flex; align-items: center; gap: .5rem; }
     .logbox:not([open]) svg { transform: rotate(180deg); }

@@ -5,36 +5,49 @@ TARGET_DIR="$1"
 BOARD_DIR="$(dirname "$0")"
 RPI_FW_DIR="${RPI_PREBUILT_FW_DIR:-${BR2_EXTERNAL_RPI_UNIVERSAL_PATH}/../out/rpi-firmware}"
 
-echo ">>> [post-build] 安裝 Raspberry Pi 預編譯 Kernel Modules..."
+echo ">>> [post-build] Installing Raspberry Pi prebuilt kernel modules..."
 if [ -d "${RPI_FW_DIR}/modules" ]; then
     mkdir -p "${TARGET_DIR}/lib/modules"
-    # 僅複製 64-bit (v8 / v8-16k) 核心模組，節省空間
+    # Copy only 64-bit (v8 / v8-16k) kernel modules to save space
     for mod_dir in "${RPI_FW_DIR}/modules"/*-v8*; do
         if [ -d "${mod_dir}" ]; then
             cp -a "${mod_dir}" "${TARGET_DIR}/lib/modules/"
         fi
     done
 else
-    echo "錯誤：找不到 ${RPI_FW_DIR}/modules"
+    echo "Error: not found: ${RPI_FW_DIR}/modules"
     exit 1
 fi
 
-echo ">>> [post-build] 寫入版本字串 /etc/riserbot-version (${BUILD_ID:-unknown})..."
+echo ">>> [post-build] Writing version string /etc/riserbot-version (${BUILD_ID:-unknown})..."
 printf '%s\n' "${BUILD_ID:-unknown}" > "${TARGET_DIR}/etc/riserbot-version"
 
-echo ">>> [post-build] 設定 /boot 掛載點與 /etc/fstab..."
+echo ">>> [post-build] Rewriting /etc/os-release (riserbot-os ${BUILD_ID:-unknown})..."
+# Buildroot writes NAME=Buildroot by default; /etc/os-release may be a symlink to ../usr/lib/os-release, so write the real file and recreate the link
+mkdir -p "${TARGET_DIR}/usr/lib"
+cat > "${TARGET_DIR}/usr/lib/os-release" <<EOF
+NAME=riserbot-os
+ID=riserbot-os
+VERSION=${BUILD_ID:-unknown}
+VERSION_ID=${BUILD_ID:-unknown}
+PRETTY_NAME="riserbot-os ${BUILD_ID:-unknown}"
+EOF
+rm -f "${TARGET_DIR}/etc/os-release"
+ln -s ../usr/lib/os-release "${TARGET_DIR}/etc/os-release"
+
+echo ">>> [post-build] Setting up /boot mount point and /etc/fstab..."
 mkdir -p "${TARGET_DIR}/boot"
 if ! grep -q "/dev/mmcblk0p1" "${TARGET_DIR}/etc/fstab" 2>/dev/null; then
     echo "/dev/mmcblk0p1  /boot  vfat  defaults,noatime  0  2" >> "${TARGET_DIR}/etc/fstab"
 fi
 
-echo ">>> [post-build] 設定 init.d 與腳本執行權限..."
-# swupdate 套件自帶的 S80swupdate 會與 S90swupdate (帶 A/B selection) 搶 8080，只保留 S90
+echo ">>> [post-build] Setting init.d and script execute permissions..."
+# The S80swupdate shipped by the swupdate package conflicts with S90swupdate (with A/B selection) over port 8080; keep only S90
 rm -f "${TARGET_DIR}/etc/init.d/S80swupdate"
 chmod +x "${TARGET_DIR}/etc/init.d/S90swupdate" \
          "${TARGET_DIR}/usr/local/bin/swupdate-postinstall.sh"
 
-echo ">>> [post-build] 設定裝置資訊 (S85deviceinfo -> /tmp/info.json)..."
+echo ">>> [post-build] Setting up device info (S85deviceinfo -> /tmp/info.json)..."
 chmod +x "${TARGET_DIR}/etc/init.d/S85deviceinfo"
 mkdir -p "${TARGET_DIR}/var/www/swupdate"
 ln -sf /tmp/info.json "${TARGET_DIR}/var/www/swupdate/info.json"

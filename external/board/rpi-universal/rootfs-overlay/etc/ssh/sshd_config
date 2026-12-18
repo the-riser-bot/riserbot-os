@@ -1,5 +1,5 @@
-# Riserbot OS sshd 設定 (rootfs overlay，覆蓋 openssh 套件預設值)
-# 允許 root 以密碼登入 (密碼見 defconfig 的 BR2_TARGET_GENERIC_ROOT_PASSWD)
+# Riserbot OS sshd configuration (rootfs overlay; overrides the openssh package defaults)
+# Allow root password login (see BR2_TARGET_GENERIC_ROOT_PASSWD in the defconfig)
 Port 22
 PermitRootLogin yes
 PasswordAuthentication yes
@@ -7,5 +7,5 @@ PermitEmptyPasswords no
 PubkeyAuthentication yes
 UsePAM no
 
-# rsync / scp / sftp 部署所需
+# Required for rsync / scp / sftp deployment
 Subsystem sftp /usr/libexec/sftp-server
