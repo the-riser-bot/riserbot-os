@@ -49,6 +49,15 @@ jobs:
           key: buildroot-dl-${{ hashFiles('external/configs/rpi_universal_defconfig', 'download.sh') }}
           restore-keys: buildroot-dl-
 
+      - name: Cache ccache
+        uses: actions/cache@v4
+        with:
+          path: out/ccache
+          key: buildroot-ccache-${{ hashFiles('external/configs/rpi_universal_defconfig') }}-${{ github.run_id }}
+          restore-keys: |
+            buildroot-ccache-${{ hashFiles('external/configs/rpi_universal_defconfig') }}-
+            buildroot-ccache-
+
       - name: Set execute permissions
         run: |
           chmod +x download.sh build.sh \
