@@ -36,6 +36,12 @@ jobs:
             git build-essential bc bison flex libssl-dev \
             cpio unzip rsync wget file xz-utils
 
+      - name: Remove broken system clang/llvm dev packages
+        run: |
+          sudo apt-get purge -y 'libclang-*-dev' 'libclang-cpp*-dev' 'llvm-*-dev' 'clang-*' || true
+          sudo apt-get autoremove -y
+          ls /usr/lib/cmake | grep -i -E 'clang|llvm' || echo "clang/llvm cmake config removed"
+
       - name: Cache Buildroot downloads
         uses: actions/cache@v4
         with:
