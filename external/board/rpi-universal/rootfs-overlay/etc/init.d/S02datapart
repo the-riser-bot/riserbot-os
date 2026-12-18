@@ -1,0 +1,76 @@
+#!/bin/sh
+# Persistent data partition: /dev/mmcblk0p4 mounted on /data (fstab, by "mount -a" before the S scripts run).
+# OTA only rewrites rootfs_a / rootfs_b, so everything kept on /data survives an update.
+#
+#  1. First boot: the partition image is only 64 MB; grow it (and its ext4 filesystem) to the end of the card.
+#     Runs on every boot but does nothing once no free space is left after the partition.
+#  2. Bind-mount the persistent directories from /data over their place in the rootfs:
+#       /etc/riserbot                              riserbotd config.json (agent token, settings)
+#       /etc/NetworkManager/system-connections     Wi-Fi connections (with passwords)
+#     The first time, the files that are already in the rootfs directory are copied to /data.
+# Must run before NetworkManager (S45) and riserbotd (S95).
+
+DISK="/dev/mmcblk0"
+PART="${DISK}p4"
+SYSDISK="/sys/block/mmcblk0"
+SYSPART="${SYSDISK}/mmcblk0p4"
+PERSIST="/data/riserbot:/etc/riserbot /data/NetworkManager/system-connections:/etc/NetworkManager/system-connections"
+
+is_mounted() { grep -q " $1 " /proc/mounts; }
+
+grow_partition() {
+    [ -d "$SYSPART" ] || return 0
+    total=$(cat "$SYSDISK/size")
+    start=$(cat "$SYSPART/start")
+    size=$(cat "$SYSPART/size")
+    free=$((total - start - size))
+    # sectors of 512 bytes; ignore less than 1 MiB of leftover space
+    [ "$free" -gt 2048 ] || return 0
+
+    echo "Growing $PART to the end of the card ($((free / 2048)) MiB free)..."
+    # ",+": keep the start, take the maximum size. --no-reread: the other partitions are mounted, the kernel cannot
+    # re-read the whole table; partx -u then updates the size of partition 4 only.
+    echo ',+' | sfdisk -q --no-reread -N 4 "$DISK" || { echo "sfdisk failed"; return 1; }
+    partx -u --nr 4 "$DISK" || { echo "partx failed"; return 1; }
+    if is_mounted /data; then
+        resize2fs "$PART" || { echo "resize2fs failed"; return 1; }
+    fi
+}
+
+bind_persistent() {
+    for pair in $PERSIST; do
+        src="${pair%%:*}"
+        dst="${pair#*:}"
+        mkdir -p "$src"
+        chmod 0700 "$src"
+        # first time: seed /data with what the rootfs image brought
+        if [ -z "$(ls -A "$src" 2>/dev/null)" ] && [ -n "$(ls -A "$dst" 2>/dev/null)" ]; then
+            cp -a "$dst"/. "$src"/
+        fi
+        mkdir -p "$dst"
+        is_mounted "$dst" || mount -o bind "$src" "$dst" || echo "bind $src -> $dst failed"
+    done
+}
+
+case "$1" in
+    start)
+        printf "Setting up /data: "
+        if ! is_mounted /data; then
+            # No data partition (an older image): keep working with the data on the rootfs
+            echo "SKIP (/data is not mounted; settings stay on the rootfs and are lost on OTA)"
+            exit 0
+        fi
+        grow_partition
+        bind_persistent
+        echo "OK"
+        ;;
+    stop)
+        ;;
+    restart|reload)
+        "$0" start
+        ;;
+    *)
+        echo "Usage: $0 {start|stop|restart}"
+        exit 1
+        ;;
+esac

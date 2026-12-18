@@ -17,21 +17,9 @@ sudo apt-get install -y git build-essential bc bison flex libssl-dev cpio unzip 
 |---|---|
 | `riserbot-os-<date>-<commit>.img.xz` | SD 卡映像檔 |
 | `riserbot-os-<date>-<commit>.swu` | OTA 更新檔 |
-| `riserbot-os-sdk-<date>-<commit>.tar.gz` | 交叉編譯 SDK |
 
 ## 使用
 - 燒錄：`xzcat <image>.img.xz | sudo dd of=/dev/sdX bs=4M status=progress conv=fsync`
 - 登入：`root` / `root`，hostname `riserbot-os.local`
 - Wi-Fi：`nmcli device wifi connect "<SSID>" password "<PASSWORD>"`
 - OTA：開啟 `http://riserbot-os.local:8080`，上傳 `.swu` 後重新開機
-
-## SDK
-```bash
-tar xf riserbot-os-sdk-<date>-<commit>.tar.gz -C /opt/
-export SDK=/opt/riserbot-os-sdk-<date>-<commit>
-$SDK/relocate-sdk.sh
-source $SDK/environment-setup
-
-cmake -S <project> -B build -DCMAKE_TOOLCHAIN_FILE=$SDK/share/buildroot/toolchainfile.cmake
-cmake --build build -j$(nproc)
-```

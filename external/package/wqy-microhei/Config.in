@@ -1,0 +1,7 @@
+config BR2_PACKAGE_WQY_MICROHEI
+	bool "wqy-microhei"
+	help
+	  WenQuanYi Micro Hei: compact CJK (Traditional/Simplified Chinese)
+	  font. Not in upstream Buildroot, so it lives in this external tree.
+
+	  http://wenq.org/wqy2/index.cgi?MicroHei

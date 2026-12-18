@@ -46,7 +46,7 @@ Slint 的 linuxkms backend 直接走 DRM/KMS，不需要 Qt 或 X11/Wayland。de
 BR2_PACKAGE_MESA3D_GBM=y          # DRM buffer 配置（EGL surface 用）
 BR2_PACKAGE_LIBXKBCOMMON=y        # 鍵盤映射（libinput 之上）
 BR2_PACKAGE_FONTCONFIG=y          # 系統字型查找
-# 已有：MESA3D（EGL/GLES + VC4/V3D）、LIBINPUT、eudev、WQY_ZENHEI（繁中字型）
+# 已有：MESA3D（EGL/GLES + VC4/V3D）、LIBINPUT、eudev、WQY_MICROHEI（繁中字型，自建套件 external/package/wqy-microhei）
 ```
 
 這些套件的 header 與 `.pc` 會進 SDK 的 sysroot，Slint runtime 的 Rust `-sys` crate 用 `pkg-config` 交叉查找（見 §3.1）。

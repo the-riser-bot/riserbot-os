@@ -35,6 +35,11 @@ cp -f "${BOARD_DIR}/config.txt" "${BOOT_STAGE_DIR}/config.txt"
 cp -f "${BOARD_DIR}/cmdline.txt" "${BOOT_STAGE_DIR}/cmdline.txt"
 
 echo ">>> [post-image] Generating dynamic genimage.cfg (including all DTBs and overlays)..."
+# Empty data partition image (/data, survives OTA). Small on purpose: S02datapart grows it to the end of the card on
+# first boot. resize= reserves GDT blocks so the filesystem can later be grown online up to 4 TiB (4 KiB blocks).
+rm -f "${BINARIES_DIR}/data.ext4"
+mke2fs -q -t ext4 -L DATA -F -E root_owner=0:0,resize=1073741824 "${BINARIES_DIR}/data.ext4" 64M
+
 # Build boot.vfat with genimage from the full rpi-boot directory
 GENIMAGE_CFG="${BINARIES_DIR}/genimage-full.cfg"
 cat > "${GENIMAGE_CFG}" <<EOF
@@ -66,6 +71,11 @@ image riserbot-os.img {
     partition rootfs_b {
         partition-type = 0x83
         image = "rootfs.ext4"
+    }
+
+    partition data {
+        partition-type = 0x83
+        image = "data.ext4"
     }
 }
 EOF

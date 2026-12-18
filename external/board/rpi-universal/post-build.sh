@@ -41,6 +41,15 @@ if ! grep -q "/dev/mmcblk0p1" "${TARGET_DIR}/etc/fstab" 2>/dev/null; then
     echo "/dev/mmcblk0p1  /boot  vfat  defaults,noatime  0  2" >> "${TARGET_DIR}/etc/fstab"
 fi
 
+echo ">>> [post-build] Setting up the persistent /data partition (mmcblk0p4)..."
+# OTA only rewrites rootfs_a/rootfs_b; /data survives it. S02datapart grows it to the end of the card on first boot
+# and bind-mounts the persistent directories (config.json, Wi-Fi connections) from it.
+mkdir -p "${TARGET_DIR}/data" "${TARGET_DIR}/etc/riserbot" "${TARGET_DIR}/etc/NetworkManager/system-connections"
+chmod 0700 "${TARGET_DIR}/etc/NetworkManager/system-connections"
+if ! grep -q "/dev/mmcblk0p4" "${TARGET_DIR}/etc/fstab" 2>/dev/null; then
+    echo "/dev/mmcblk0p4  /data  ext4  defaults,noatime  0  2" >> "${TARGET_DIR}/etc/fstab"
+fi
+
 echo ">>> [post-build] Setting init.d and script execute permissions..."
 # The S80swupdate shipped by the swupdate package conflicts with S90swupdate (with A/B selection) over port 8080; keep only S90
 rm -f "${TARGET_DIR}/etc/init.d/S80swupdate"
@@ -50,6 +59,15 @@ chmod +x "${TARGET_DIR}/etc/init.d/S90swupdate" \
 echo ">>> [post-build] Setting riserbotd (S95) and riserbot-frontend (S96) to start at boot, backend first..."
 chmod +x "${TARGET_DIR}/etc/init.d/S95riserbotd" \
          "${TARGET_DIR}/etc/init.d/S96riserbot-frontend"
+
+echo ">>> [post-build] Pointing /etc/resolv.conf at NetworkManager's resolv.conf..."
+# Buildroot's default link is ../tmp/resolv.conf, which nobody writes (NetworkManager keeps its copy under /run/NetworkManager),
+# so name resolution failed ("bad address") even with a working link. See rootfs-overlay/etc/NetworkManager/conf.d/10-dns.conf.
+rm -f "${TARGET_DIR}/etc/resolv.conf"
+ln -s ../run/NetworkManager/resolv.conf "${TARGET_DIR}/etc/resolv.conf"
+
+echo ">>> [post-build] Making /root/sync-time.sh (manual time sync) executable..."
+chmod +x "${TARGET_DIR}/root/sync-time.sh"
 
 echo ">>> [post-build] Setting up device info (S85deviceinfo -> /tmp/info.json)..."
 chmod +x "${TARGET_DIR}/etc/init.d/S85deviceinfo"

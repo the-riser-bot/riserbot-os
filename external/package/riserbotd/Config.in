@@ -1,6 +1,7 @@
 config BR2_PACKAGE_RISERBOTD
 	bool "riserbotd"
 	depends on BR2_TOOLCHAIN_HAS_THREADS
+	select BR2_PACKAGE_CA_CERTIFICATES # weather HTTPS verifies against /etc/ssl/certs/ca-certificates.crt
 	help
 	  RiserBot hub daemon: UI IPC socket, desktop agent channel (:8000),
 	  config, pomodoro, Wi-Fi, weather, calendar.
