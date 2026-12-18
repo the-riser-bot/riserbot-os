@@ -1,23 +1,23 @@
 #!/usr/bin/env bash
-# Riserbot OS - QEMU (raspi3b) 啟動腳本 (Ubuntu)
+# Riserbot OS - QEMU (raspi3b) launch script (Ubuntu)
 #
-# 用法:
-#   ./run-qemu.sh path/to/riserbot-os-xxxx.img.xz   # 或 .img / .zip，會重新解壓並準備
-#   ./run-qemu.sh                                    # 沿用已準備好的 ./qemu-work
+# Usage:
+#   ./run-qemu.sh path/to/riserbot-os-xxxx.img.xz   # or .img / .zip; it is unpacked and prepared again
+#   ./run-qemu.sh                                    # reuse the already prepared ./qemu-work
 #
-# 選項 (環境變數):
-#   NET=1          掛 USB 網路 (SSH:2222 / 網頁:8080；QEMU 會印很多 usbnet 雜訊，預設關閉)
-#   GUI=1          開 QEMU 視窗 (kernel 訊息會同時印在視窗與 serial)
-#   WORK_DIR       工作目錄 (預設 ./qemu-work)
-#   EXTRA_CMDLINE  追加 kernel 參數 (例如 init=/bin/sh)
+# Options (environment variables):
+#   NET=1          attach USB networking (SSH:2222 / web:8080; QEMU prints a lot of usbnet noise, so it is off by default)
+#   GUI=1          open a QEMU window (kernel messages go to both the window and the serial port)
+#   WORK_DIR       working directory (default ./qemu-work)
+#   EXTRA_CMDLINE  extra kernel arguments (e.g. init=/bin/sh)
 #
-# 離開 QEMU: Ctrl+A 然後 X
+# Quit QEMU: Ctrl+A, then X
 set -euo pipefail
 
 WORK_DIR="${WORK_DIR:-$(pwd)/qemu-work}"
 INPUT="${1:-}"
 
-# ---- 相依套件 ----
+# ---- Dependencies ----
 need=()
 command -v qemu-system-aarch64 >/dev/null || need+=(qemu-system-arm)
 command -v qemu-img            >/dev/null || need+=(qemu-utils)
@@ -27,24 +27,24 @@ command -v xz                  >/dev/null || need+=(xz-utils)
 command -v unzip               >/dev/null || need+=(unzip)
 command -v fdtget              >/dev/null || need+=(device-tree-compiler)
 if [ "${#need[@]}" -gt 0 ]; then
-    echo "缺少套件，請先安裝:"
+    echo "Missing packages, install them first:"
     echo "  sudo apt install ${need[*]}"
     exit 1
 fi
 
 mkdir -p "${WORK_DIR}"
 
-# ---- 準備映像 (只在有給輸入檔時做) ----
+# ---- Prepare the image (only when an input file is given) ----
 if [ -n "${INPUT}" ]; then
-    [ -f "${INPUT}" ] || { echo "找不到 ${INPUT}"; exit 1; }
-    echo ">>> 解壓縮 ${INPUT} (約 1.7GB，請稍候，不要按 Ctrl+C)"
+    [ -f "${INPUT}" ] || { echo "${INPUT} not found"; exit 1; }
+    echo ">>> Unpacking ${INPUT} (about 1.7GB, please wait, do not press Ctrl+C)"
     rm -f "${WORK_DIR}/src.img"
     case "${INPUT}" in
         *.zip)
             tmpdir="$(mktemp -d)"
             unzip -o -q "${INPUT}" -d "${tmpdir}"
             inner="$(find "${tmpdir}" -maxdepth 2 \( -name '*.img.xz' -o -name '*.img' \) | head -1)"
-            [ -n "${inner}" ] || { echo "zip 內找不到 .img / .img.xz"; exit 1; }
+            [ -n "${inner}" ] || { echo "no .img / .img.xz found in the zip"; exit 1; }
             case "${inner}" in
                 *.xz) xz -dc "${inner}" > "${WORK_DIR}/src.img" ;;
                 *)    cp "${inner}" "${WORK_DIR}/src.img" ;;
@@ -53,32 +53,32 @@ if [ -n "${INPUT}" ]; then
             ;;
         *.xz)  xz -dc "${INPUT}" > "${WORK_DIR}/src.img" ;;
         *.img) cp "${INPUT}" "${WORK_DIR}/src.img" ;;
-        *)     echo "不支援的檔案類型: ${INPUT}"; exit 1 ;;
+        *)     echo "unsupported file type: ${INPUT}"; exit 1 ;;
     esac
 
-    echo ">>> 從 boot 分割區取出 kernel / dtb"
+    echo ">>> Extracting the kernel / dtb from the boot partition"
     start_sector="$(sfdisk -d "${WORK_DIR}/src.img" | sed -n 's/.*start= *\([0-9]\+\),.*/\1/p' | head -1)"
-    [ -n "${start_sector}" ] || { echo "讀不到分割表"; exit 1; }
+    [ -n "${start_sector}" ] || { echo "cannot read the partition table"; exit 1; }
     offset=$((start_sector * 512))
     for f in kernel8.img bcm2710-rpi-3-b.dtb; do
         mcopy -n -i "${WORK_DIR}/src.img@@${offset}" "::${f}" "${WORK_DIR}/${f}"
     done
 
-    echo ">>> 補成 2G 的 SD 卡映像 (QEMU 要求大小為 2 的次方)"
+    echo ">>> Padding to a 2G SD card image (QEMU needs a power-of-two size)"
     mv -f "${WORK_DIR}/src.img" "${WORK_DIR}/sd.img"
     qemu-img resize -f raw "${WORK_DIR}/sd.img" 2G
 fi
 
 for f in kernel8.img bcm2710-rpi-3-b.dtb sd.img; do
     [ -f "${WORK_DIR}/${f}" ] || {
-        echo "缺少 ${WORK_DIR}/${f}，請先給映像檔: ./run-qemu.sh <riserbot-os-*.img.xz>"
+        echo "missing ${WORK_DIR}/${f}; give an image first: ./run-qemu.sh <riserbot-os-*.img.xz>"
         exit 1
     }
 done
 
-# ---- 序列埠 (只改暫存 DTB，不動映像與原 DTB，不影響實機) ----
-# 原 DTB 下 QEMU 的 PL011 是 serial1 (ttyAMA1)，且底下掛藍牙子節點，serdev 會接管序列埠而不建立 tty 裝置。
-# rootfs 的 getty 開在 ttyAMA0，所以: 1) 對調 serial0/serial1 alias  2) 停用 PL011 底下的藍牙節點
+# ---- Serial port (only the temporary DTB is changed; the image and the original DTB are untouched, so real hardware is not affected) ----
+# With the original DTB, QEMU's PL011 is serial1 (ttyAMA1) and has a bluetooth child node, so serdev takes over the port and no tty device is created.
+# The rootfs getty runs on ttyAMA0, so: 1) swap the serial0/serial1 aliases  2) disable the bluetooth node under PL011
 DTB="${WORK_DIR}/bcm2710-rpi-3-b.dtb"
 SERIAL_TTY="${SERIAL_TTY:-ttyAMA1}"
 a0="$(fdtget -t s "${DTB}" /aliases serial0 2>/dev/null || true)"
@@ -88,17 +88,17 @@ if [ -n "${a0}" ] && [ -n "${a1}" ]; then
     fdtput -t s "${WORK_DIR}/qemu.dtb" /aliases serial0 "${a1}"
     fdtput -t s "${WORK_DIR}/qemu.dtb" /aliases serial1 "${a0}"
     fdtput -t s "${WORK_DIR}/qemu.dtb" "${a1}/bluetooth" status disabled 2>/dev/null || \
-        echo "!!! 無法停用 ${a1}/bluetooth (DTB 可能沒有這個節點)"
+        echo "!!! cannot disable ${a1}/bluetooth (the DTB may not have this node)"
     DTB="${WORK_DIR}/qemu.dtb"
     SERIAL_TTY="ttyAMA0"
-    echo ">>> DTB alias 已對調: serial0=$(fdtget -t s "${DTB}" /aliases serial0) serial1=$(fdtget -t s "${DTB}" /aliases serial1)"
-    echo ">>> PL011 bluetooth status: $(fdtget -t s "${DTB}" "${a1}/bluetooth" status 2>/dev/null || echo 無此節點)"
+    echo ">>> DTB aliases swapped: serial0=$(fdtget -t s "${DTB}" /aliases serial0) serial1=$(fdtget -t s "${DTB}" /aliases serial1)"
+    echo ">>> PL011 bluetooth status: $(fdtget -t s "${DTB}" "${a1}/bluetooth" status 2>/dev/null || echo no such node)"
 else
-    echo "!!! 讀不到 DTB 的 /aliases serial0/serial1 (a0='${a0}' a1='${a1}')，未對調"
+    echo "!!! cannot read /aliases serial0/serial1 of the DTB (a0='${a0}' a1='${a1}'); not swapped"
 fi
 
-# ---- 啟動 ----
-# GUI 模式讓 kernel 訊息也印在視窗 (tty1)；serial 永遠保留
+# ---- Start ----
+# GUI mode also prints kernel messages in the window (tty1); the serial port is always kept
 if [ "${GUI:-0}" = "1" ]; then
     cmdline="console=tty1 console=${SERIAL_TTY},115200"
 else
@@ -127,11 +127,11 @@ if [ "${NET:-0}" = "1" ]; then
         -netdev "user,id=n0,hostfwd=tcp::2222-:22,hostfwd=tcp::8080-:8080"
     )
 else
-    # raspi3b 不指定網路時 QEMU 會自動加一張預設 USB 網卡，會一直印 usbnet 雜訊
+    # Without an explicit network, QEMU adds a default USB NIC for raspi3b, which keeps printing usbnet noise
     args+=(-nic none)
 fi
 
-echo ">>> 使用 DTB: ${DTB}"
+echo ">>> Using DTB: ${DTB}"
 echo ">>> kernel cmdline: ${cmdline}"
-echo ">>> 啟動 QEMU (離開: Ctrl+A 然後 X；登入 root / root；TCG 模擬很慢，開機請等幾分鐘)"
+echo ">>> Starting QEMU (quit: Ctrl+A, then X; log in as root / root; TCG emulation is slow, booting takes a few minutes)"
 exec qemu-system-aarch64 "${args[@]}"

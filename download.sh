@@ -3,7 +3,7 @@ set -euo pipefail
 
 # ==============================================================================
 # download.sh
-# 下載 Buildroot LTS (2025.02.x) 與 Raspberry Pi 預編譯 Kernel / Firmware 至 out/
+# Download Buildroot LTS (2025.02.x) and the Raspberry Pi prebuilt kernel / firmware into out/
 # ==============================================================================
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -20,10 +20,10 @@ RPI_FW_REPO="${RPI_FW_REPO:-https://github.com/raspberrypi/firmware.git}"
 RPI_FW_BRANCH="${RPI_FW_BRANCH:-master}"
 
 echo "============================================================"
-echo "[1/2] 拉取 Buildroot LTS (${BUILDROOT_BRANCH})..."
+echo "[1/2] Fetching Buildroot LTS (${BUILDROOT_BRANCH})..."
 echo "============================================================"
 if [ -d "${BUILDROOT_DIR}/.git" ]; then
-    echo "偵測到既有的 Buildroot 目錄，正在更新..."
+    echo "Existing Buildroot directory found, updating..."
     git -C "${BUILDROOT_DIR}" fetch --depth 1 origin "${BUILDROOT_BRANCH}"
     git -C "${BUILDROOT_DIR}" checkout -f FETCH_HEAD
 else
@@ -32,11 +32,11 @@ fi
 
 echo ""
 echo "============================================================"
-echo "[2/2] 拉取 Raspberry Pi 預編譯 Kernel 與 Firmware (${RPI_FW_BRANCH})..."
-echo "      (使用 sparse-checkout 僅下載 boot/ 與 modules/)"
+echo "[2/2] Fetching the Raspberry Pi prebuilt kernel and firmware (${RPI_FW_BRANCH})..."
+echo "      (sparse-checkout: only boot/ and modules/ are downloaded)"
 echo "============================================================"
 if [ -d "${RPI_FW_DIR}/.git" ]; then
-    echo "偵測到既有的 rpi-firmware 目錄，正在更新..."
+    echo "Existing rpi-firmware directory found, updating..."
     git -C "${RPI_FW_DIR}" fetch --depth 1 origin "${RPI_FW_BRANCH}"
     git -C "${RPI_FW_DIR}" checkout -f FETCH_HEAD
 else
@@ -52,8 +52,8 @@ fi
 
 echo ""
 echo "============================================================"
-echo "下載完成！"
+echo "Download finished!"
 echo "  - Buildroot LTS : ${BUILDROOT_DIR}"
 echo "  - RPi Firmware  : ${RPI_FW_DIR}"
-echo "下一步請執行: ./build.sh"
+echo "Next, run: ./build.sh"
 echo "============================================================"
