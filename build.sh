@@ -40,6 +40,8 @@ else
     echo "警告：無法取得 git commit，檔名將使用 nogit"
 fi
 BUILD_ID="${BUILD_DATE}-${COMMIT_ID}"
+# 匯出給 post-build.sh，寫入 rootfs 的 /etc/riserbot-version (SWUpdate 網頁的 Version 欄位)
+export BUILD_ID
 SDK_NAME="riserbot-os-sdk-${BUILD_ID}"
 
 mkdir -p "${BUILD_OUT_DIR}" "${DL_DIR}" "${ARTIFACTS_DIR}"

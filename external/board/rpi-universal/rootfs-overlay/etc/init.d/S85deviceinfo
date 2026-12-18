@@ -13,6 +13,23 @@ case "$1" in
         [ -n "$board" ] || board="Unknown"
 
         cpu=$(sed -n 's/^model name[[:space:]]*:[[:space:]]*//p' /proc/cpuinfo | head -n1 | clean)
+        # aarch64 的 /proc/cpuinfo 沒有 model name，改用 CPU implementer / part 對照核心名稱
+        if [ -z "$cpu" ]; then
+            impl=$(sed -n 's/^CPU implementer[[:space:]]*:[[:space:]]*//p' /proc/cpuinfo | head -n1)
+            part=$(sed -n 's/^CPU part[[:space:]]*:[[:space:]]*//p' /proc/cpuinfo | head -n1)
+            if [ "$impl" = "0x41" ]; then
+                case "$part" in
+                    0xd03) cpu="Cortex-A53" ;;
+                    0xd04) cpu="Cortex-A35" ;;
+                    0xd05) cpu="Cortex-A55" ;;
+                    0xd07) cpu="Cortex-A57" ;;
+                    0xd08) cpu="Cortex-A72" ;;
+                    0xd09) cpu="Cortex-A73" ;;
+                    0xd0a) cpu="Cortex-A75" ;;
+                    0xd0b) cpu="Cortex-A76" ;;
+                esac
+            fi
+        fi
         [ -n "$cpu" ] || cpu=$(sed -n 's/^Hardware[[:space:]]*:[[:space:]]*//p' /proc/cpuinfo | head -n1 | clean)
         [ -n "$cpu" ] || cpu="Unknown"
         cores=$(grep -c '^processor' /proc/cpuinfo)
@@ -23,7 +40,9 @@ case "$1" in
 
         host=$(hostname | clean)
 
-        version=$(sed -n 's/^PRETTY_NAME=//p' /etc/os-release 2>/dev/null | tr -d '"' | clean)
+        # 版本 = 建置日期-commit 前六碼 (與產出檔名相同)，由 build.sh -> post-build.sh 寫入
+        version=$(cat /etc/riserbot-version 2>/dev/null | clean)
+        [ -n "$version" ] || version=$(sed -n 's/^PRETTY_NAME=//p' /etc/os-release 2>/dev/null | tr -d '"' | clean)
         [ -n "$version" ] || version="Unknown"
 
         printf '{"board":"%s","cpu":"%s","ram":"%s","device":"%s","version":"%s"}\n' \

@@ -19,6 +19,9 @@ else
     exit 1
 fi
 
+echo ">>> [post-build] 寫入版本字串 /etc/riserbot-version (${BUILD_ID:-unknown})..."
+printf '%s\n' "${BUILD_ID:-unknown}" > "${TARGET_DIR}/etc/riserbot-version"
+
 echo ">>> [post-build] 設定 /boot 掛載點與 /etc/fstab..."
 mkdir -p "${TARGET_DIR}/boot"
 if ! grep -q "/dev/mmcblk0p1" "${TARGET_DIR}/etc/fstab" 2>/dev/null; then
