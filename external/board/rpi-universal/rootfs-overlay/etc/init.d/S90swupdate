@@ -13,7 +13,7 @@ case "$1" in
             SEL="stable,copy1"
         fi
         start-stop-daemon -S -q -b -m -p "$PIDFILE" -x "$DAEMON" -- \
-            -v -e "$SEL" -w "-r /var/www/swupdate -p 8080"
+            -v -e "$SEL" -p reboot -w "-r /var/www/swupdate -p 8080"
         [ $? = 0 ] && echo "OK" || echo "FAIL"
         ;;
     stop)
