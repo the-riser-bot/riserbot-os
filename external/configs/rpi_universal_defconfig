@@ -47,6 +47,10 @@ BR2_PACKAGE_ZLIB=y
 BR2_PACKAGE_SWUPDATE_WEBSERVER=y
 # 不安裝 SWUpdate 預設網頁 (BR2_PACKAGE_SWUPDATE_INSTALL_WEBSITE)，改用 rootfs-overlay 的 /var/www/swupdate
 BR2_PACKAGE_E2FSPROGS=y
+# Pi 預編譯模組為 .ko.xz，busybox modprobe 不會解壓縮，需 kmod (含 xz 支援)
+BR2_PACKAGE_XZ=y
+BR2_PACKAGE_KMOD=y
+BR2_PACKAGE_KMOD_TOOLS=y
 BR2_PACKAGE_DOSFSTOOLS=y
 
 # Wi-Fi 與網路管理 (NetworkManager / nmcli + wpa_supplicant + Broadcom firmware)
