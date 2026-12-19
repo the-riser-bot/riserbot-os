@@ -9,13 +9,19 @@
 #     (day = the date in the name; an undated, still-growing log counts as today)
 #  4. $WEB_DIR/logs -> $LOG_DIR (swupdate's web root serves it on :8080).
 # The Pi has no RTC: while the clock is unsynced (year < 2024) rotation and deletion are skipped.
-# Env (tests): LOG_DIR, WEB_DIR, KEEP_DAYS (default 14), TODAY (YYYY-MM-DD)
+#  5. Every 5 s: $WEB_DIR/status.json for the System Info page (served as /status.json):
+#     {"generated":N,"uptime":S,"load":"0.10 0.05 0.01","data":{"used":KB,"total":KB},
+#      "services":{"riserbotd":{"running":true,"pid":123},"frontend":{"running":false,"pid":0}}}
+#     running = the pid file exists and that process is alive.
+# Env (tests): LOG_DIR, WEB_DIR, PID_DIR (default /var/run), DATA_DIR (default /data), KEEP_DAYS (default 14), TODAY (YYYY-MM-DD)
 
 if [ -z "$LOG_DIR" ]; then
     if grep -q " /data " /proc/mounts 2>/dev/null; then LOG_DIR=/data/log; else LOG_DIR=/var/log; fi
 fi
 WEB_DIR="${WEB_DIR:-/var/www/swupdate}"
 KEEP_DAYS="${KEEP_DAYS:-14}"
+PID_DIR="${PID_DIR:-/var/run}"
+DATA_DIR="${DATA_DIR:-/data}"
 
 # "2026-12-19" -> 20261219 (for -lt / -ge comparisons)
 num() { rest=${1#*-}; echo "${1%%-*}${rest%-*}${rest#*-}"; }
@@ -108,9 +114,35 @@ pass() {
     [ "$(readlink "$WEB_DIR/logs" 2>/dev/null)" = "$LOG_DIR" ] || ln -sfn "$LOG_DIR" "$WEB_DIR/logs"
 }
 
+# one service entry: name of the pid file -> {"running":bool,"pid":N}
+svc() {
+    pid=$(cat "$PID_DIR/$1.pid" 2>/dev/null)
+    case "$pid" in ""|*[!0-9]*) pid=0 ;; esac
+    if [ "$pid" -gt 0 ] && kill -0 "$pid" 2>/dev/null; then run=true; else run=false; pid=0; fi
+    printf '{"running":%s,"pid":%s}' "$run" "$pid"
+}
+
+status() {
+    up=$(cut -d' ' -f1 /proc/uptime 2>/dev/null); up=${up%%.*}
+    load=$(cut -d' ' -f1-3 /proc/loadavg 2>/dev/null)
+    if [ "$DATA_DIR" = /data ] && ! grep -q " /data " /proc/mounts 2>/dev/null; then DATA_DIR=/; fi
+    df_line=$( (df -Pk "$DATA_DIR" 2>/dev/null || df -k "$DATA_DIR" 2>/dev/null) | tail -n 1)
+    set -- $df_line
+    total=${2:-0}; used=${3:-0}
+    mkdir -p "$WEB_DIR"
+    tmp="$WEB_DIR/.status.json.tmp"
+    printf '{"generated":%s,"uptime":%s,"load":"%s","data":{"used":%s,"total":%s},"services":{"riserbotd":%s,"frontend":%s}}\n' \
+        "$(date +%s)" "${up:-0}" "$load" "$used" "$total" "$(svc riserbotd)" "$(svc riserbot-frontend)" > "$tmp" \
+        && chmod 0644 "$tmp" && mv "$tmp" "$WEB_DIR/status.json"
+}
+
 pass
+status
 [ "$1" = "--once" ] && exit 0
+n=0
 while true; do
-    sleep 60
-    pass
+    sleep 5
+    status
+    n=$((n + 1))
+    if [ "$n" -ge 12 ]; then n=0; pass; fi
 done

@@ -6,7 +6,9 @@ T=$(mktemp -d)
 trap 'rm -rf "$T"' EXIT
 LOG_DIR="$T/log"; WEB_DIR="$T/www"
 mkdir -p "$LOG_DIR" "$WEB_DIR"
-export LOG_DIR WEB_DIR TODAY=2026-12-19 KEEP_DAYS=14
+PID_DIR="$T/run"; mkdir -p "$PID_DIR"
+DATA_DIR="$T"
+export LOG_DIR WEB_DIR PID_DIR DATA_DIR TODAY=2026-12-19 KEEP_DAYS=14
 fail() { echo "FAIL: $*"; exit 1; }
 run() { sh "$KEEPER" --once || fail "keeper exited non-zero"; }
 
@@ -50,6 +52,20 @@ assert [f["day"] for f in d["files"] if f["name"] == "riserbotd-stderr.log"] == 
 PY
 # (e) symlink
 [ "$(readlink "$WEB_DIR/logs")" = "$LOG_DIR" ] || fail "symlink target"
+# status.json: live service state from the pid files (riserbotd alive, frontend pid dead)
+echo $$ > "$PID_DIR/riserbotd.pid"; echo 999999 > "$PID_DIR/riserbot-frontend.pid"
+run
+python3 - "$WEB_DIR/status.json" <<'PY' || fail "status.json"
+import json, sys
+d = json.load(open(sys.argv[1]))
+sv = d["services"]
+assert sv["riserbotd"]["running"] is True and isinstance(sv["riserbotd"]["pid"], int), sv
+assert sv["frontend"]["running"] is False, sv
+assert d["uptime"] > 0 and isinstance(d["load"], str) and "total" in d["data"] and "used" in d["data"], d
+PY
+rm -f "$PID_DIR"/*.pid; run
+python3 -c "import json; d=json.load(open('$WEB_DIR/status.json')); assert not d['services']['riserbotd']['running'] and not d['services']['frontend']['running']" || fail "missing pid files must read as stopped"
+
 # unsynced clock (no RTC, before chrony): nothing is rotated or deleted
 echo 2026-12-18 > "$LOG_DIR/.last_day"; echo "late" > "$LOG_DIR/frontend.log"; echo "e" > "$LOG_DIR/ipc-2026-01-01.log"
 TODAY=1970-01-01 sh "$KEEPER" --once || fail "keeper exit (unsynced)"
