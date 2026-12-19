@@ -39,10 +39,7 @@
     .dot.bad { background: var(--accent); }
     .meter { height: .5rem; margin-top: .35rem; border-radius: .25rem; background: #eceef2; overflow: hidden; }
     .meter > i { display: block; height: 100%; width: 0; background: var(--accent); }
-    .svc { grid-column: 1 / -1; }
-    .svc .hint { margin: 0 0 .5rem; color: #909399; }
-    .svc-row { display: flex; align-items: center; gap: 1rem; padding: .6rem 0; border-top: 1px solid #eceef2; }
-    .svc-row .pure-button { flex: none; width: 6.5rem; }
+    .svc .pure-button { width: 6.5rem; }
     #svc-msg { min-height: 1.2rem; margin-top: .5rem; color: #909399; }
     .tools { display: flex; align-items: center; gap: .75rem; padding: 1rem 0 .5rem; }
     #logs-empty { padding: 1rem 0; color: #909399; }
@@ -137,19 +134,16 @@
   </section>
   <section class="panel svc">
     <h4>Services</h4>
-    <p class="hint">Controls the RiserBot backend (riserbotd) and the touch screen frontend together.</p>
-    <div class="svc-row">
-      <button type="button" class="pure-button" id="svc-start" data-action="start">Start</button>
-      <span>Start the backend first, then the frontend.</span>
-    </div>
-    <div class="svc-row">
-      <button type="button" class="pure-button" id="svc-stop" data-action="stop">Stop</button>
-      <span>Stop the frontend, then the backend. The touch screen goes blank until you start them again.</span>
-    </div>
-    <div class="svc-row">
-      <button type="button" class="pure-button" id="svc-restart" data-action="restart">Restart</button>
-      <span>Stop both, wait one second, start both. Use it if the screen is frozen or after changing settings.</span>
-    </div>
+    <table class="pure-table pure-table-horizontal info">
+      <tbody>
+        <tr><th scope="row"><button type="button" class="pure-button" id="svc-start" data-action="start">Start</button></th>
+            <td>Start the backend (riserbotd) first, then the frontend.</td></tr>
+        <tr><th scope="row"><button type="button" class="pure-button" id="svc-stop" data-action="stop">Stop</button></th>
+            <td>Stop the frontend, then the backend. The touch screen goes blank until you start them again.</td></tr>
+        <tr><th scope="row"><button type="button" class="pure-button" id="svc-restart" data-action="restart">Restart</button></th>
+            <td>Stop both, wait one second, start both. Use it if the screen is frozen or after changing settings.</td></tr>
+      </tbody>
+    </table>
     <div id="svc-msg" role="status"></div>
   </section>
   </div>
