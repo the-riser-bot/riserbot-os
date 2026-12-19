@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" width="400" height="260" role="img" aria-label="RISERBOT">
+  <title>RISERBOT</title>
+  <!-- Monochrome: everything is drawn in `currentColor`; set `color` (or replace it) to recolour. -->
+  <defs>
+    <!-- hollows out the screen area of the riser (no gap around the screen) -->
+    <mask id="riser-cut" maskUnits="userSpaceOnUse" x="0" y="0" width="400" height="260">
+      <rect width="400" height="260" fill="#fff"/>
+      <rect x="148" y="79" width="104" height="60" rx="6" fill="#000"/>
+    </mask>
+    <mask id="face" maskUnits="userSpaceOnUse" x="165" y="80" width="70" height="50">
+      <rect x="165" y="80" width="70" height="50" fill="#fff"/>
+      <circle cx="192" cy="108" r="3.5" fill="#000"/>
+      <circle cx="208" cy="108" r="3.5" fill="#000"/>
+      <rect x="194" y="114" width="12" height="3" rx="1.5" fill="#000"/>
+    </mask>
+  </defs>
+  <g fill="currentColor" color="#111">
+    <!-- riser: top plate with two flared legs -->
+    <path mask="url(#riser-cut)" stroke="currentColor" stroke-width="12" stroke-linejoin="round"
+          d="M58 68H342L366 144H338L328 106H72L62 144H34Z"/>
+    <!-- small screen set into the middle of the riser -->
+    <rect x="145" y="76" width="110" height="66" rx="8" fill="none" stroke="currentColor" stroke-width="6"/>
+    <!-- robot head -->
+    <g mask="url(#face)" transform="translate(0 6)">
+      <rect x="180" y="96" width="40" height="26" rx="8"/>
+      <rect x="174" y="103" width="4" height="12" rx="2"/>
+      <rect x="222" y="103" width="4" height="12" rx="2"/>
+      <rect x="198.500" y="89" width="3" height="8"/>
+      <circle cx="200" cy="87" r="3.500"/>
+    </g>
+  </g>
+  <!-- RISERBOT, monoline letters (no font dependency) -->
+  <g fill="none" stroke="currentColor" color="#111" stroke-width="7" stroke-linejoin="miter" transform="translate(0 -127)">
+    <path transform="translate(31 332)" d="M3.5 36V3.5H20a8.5 8.5 0 0 1 0 17H3.5M17 20.5 28 36"/>
+    <path transform="translate(75 332)" d="M6 3.5h18M6 32.5h18M15 3.5v29"/>
+    <path transform="translate(119 332)" d="M27 9C25 4 20 3.5 15 3.5 8 3.5 4 7 4 11c0 5 6 7 11 7 6 0 12 2 12 7 0 4-5 7.500-12 7.500-6 0-10-2.500-12-6.500"/>
+    <path transform="translate(163 332)" d="M26 3.5H3.5v29H26M3.5 18H22"/>
+    <path transform="translate(207 332)" d="M3.5 36V3.5H20a8.5 8.5 0 0 1 0 17H3.5M17 20.5 28 36"/>
+    <path transform="translate(251 332)" d="M3.5 3.5v29H18a7.5 7.5 0 0 0 0-15H3.5M3.5 3.5H17a7 7 0 0 1 0 14"/>
+    <ellipse transform="translate(295 332)" cx="15" cy="18" rx="11.500" ry="14.500"/>
+    <path transform="translate(339 332)" d="M2 3.5h26M15 3.5V36"/>
+  </g>
+</svg>
