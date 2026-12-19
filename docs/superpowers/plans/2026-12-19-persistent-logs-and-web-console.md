@@ -20,7 +20,7 @@
 - Per-file cap: 20 MiB per day; after that append one line `[log truncated: 20 MiB cap]` once and drop the rest of that day.
 - Masked JSON keys (case-insensitive substring of the key): `token`, `password`, `psk`, `secret`, `apikey`. Value replaced by `"***"`.
 - IPC line format: `<ISO local time> <-|-> <raw JSON line, masked>`; `<-` = frontend to backend, `->` = backend to frontend.
-- Web: left sidebar, three entries only (System Info, Firmware Update, Logs), no WordPress-style title bar; white sidebar, blue (`#409eff`) active item, light-gray (`#f0f2f5`) content with white cards. Existing `app.js` element ids and upload behavior unchanged.
+- Web: left sidebar, three entries only (System Info, Firmware Update, Logs), no WordPress-style title bar; white sidebar, blue (`#d32f2f`) active item, light-gray (`#f0f2f5`) content with white cards. Existing `app.js` element ids and upload behavior unchanged.
 - `index.json` format: `{"generated":<epoch>,"files":[{"name":"ipc-2026-12-19.log","size":123,"day":"2026-12-19"}]}`, newest first.
 
 ## Review Focus

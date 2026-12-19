@@ -12,19 +12,19 @@
   <link rel="icon" type="image/svg+xml" href="/riserbot-logo.svg">
   <link rel="stylesheet" href="/pure-min.css">
   <style>
-    :root { color-scheme: light; --accent: #0ea5e9; /* sky blue */
-            --on-accent: #fff; /* text on the sky-blue background */ }
+    :root { color-scheme: light; --accent: #d32f2f; /* red */
+            --on-accent: #fff; /* text on the red background */ }
     body { background: #f0f2f5; color: #1f2933; margin: 0; }
     .shell { display: flex; min-height: 100vh; }
     nav { flex: none; width: 13.75rem; box-sizing: border-box; padding: 1rem .75rem; background: #fff;
           border-right: 1px solid #e4e7ed; }
-    nav a.brand { display: block; margin: .25rem .5rem 1.25rem; padding: 0; }
+    nav a.brand { display: block; margin: .25rem 0 1.25rem; padding: .5rem 0; }
     nav a.brand:hover { background: none; }
-    nav .brand img { display: block; width: 100%; max-width: 8rem; height: auto; }
+    nav .brand img { display: block; width: 100%; max-width: 8rem; height: auto; margin: 0 auto; }
     nav a { display: flex; align-items: center; gap: .6rem; margin-bottom: .25rem; padding: .7rem .75rem;
             border-radius: 4px; color: #606266; text-decoration: none; }
-    nav a:hover { background: #f5f7fa; }
-    nav a.active { background: #409eff; color: #fff; }
+    nav a:hover { background: #fdecea; }
+    nav a.active { background: var(--accent); color: var(--on-accent); }
     nav svg { flex: none; width: 1.1rem; height: 1.1rem; }
     main { flex: 1; min-width: 0; max-width: 56rem; padding: 1.5rem 1.25rem; }
     main h3 { margin: 0 0 1rem; font-weight: 500; }
@@ -36,7 +36,7 @@
                background: #fafafa; border: 1px solid #ccc; font-size: .85rem;
                white-space: pre-wrap; overflow-wrap: anywhere; }
     .panel .row { margin-bottom: 0; }
-    /* The progress bar stacks two copies of the text: dark text underneath, white text on sky blue on top, clipped by percentage */
+    /* The progress bar stacks two copies of the text: dark text underneath, white text on red on top, clipped by percentage */
     .bar { --percent: 0; position: relative; height: 2.2rem; margin: 1.25rem 0;
            overflow: hidden; border: 1px solid #ccc; border-radius: 1.2rem;
            background: #fafafa; }
