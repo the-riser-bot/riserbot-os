@@ -1,0 +1,28 @@
+#!/bin/sh
+# Service control endpoint for the 8080 page (Start / Stop / Restart of riserbotd + frontend through /root/riserbot.sh).
+# busybox inetd listens on :8081 and runs /usr/local/bin/svcctl-http.sh per connection (config: /etc/svcctl-inetd.conf).
+
+DAEMON="/usr/sbin/inetd"
+PIDFILE="/var/run/svcctl.pid"
+
+case "$1" in
+    start)
+        printf "Starting svcctl (:8081): "
+        start-stop-daemon -S -q -b -m -p "$PIDFILE" -x "$DAEMON" -- -f /etc/svcctl-inetd.conf
+        [ $? = 0 ] && echo "OK" || echo "FAIL"
+        ;;
+    stop)
+        printf "Stopping svcctl: "
+        start-stop-daemon -K -q -p "$PIDFILE"
+        rm -f "$PIDFILE"
+        echo "OK"
+        ;;
+    restart|reload)
+        "$0" stop
+        "$0" start
+        ;;
+    *)
+        echo "Usage: $0 {start|stop|restart}"
+        exit 1
+        ;;
+esac

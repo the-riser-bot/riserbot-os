@@ -23,4 +23,5 @@ sudo apt-get install -y git build-essential bc bison flex libssl-dev cpio unzip 
 - 登入：`root` / `root`，hostname `riserbot-os.local`
 - Wi-Fi：`nmcli device wifi connect "<SSID>" password "<PASSWORD>"`
 - OTA：開啟 `http://riserbot-os.local:8080`，上傳 `.swu` 後重新開機
+- 服務控制：`:8080` 的 System Info 頁有後端／前端的 Start / Stop / Restart 按鈕（透過 8081 埠的小服務執行 `/root/riserbot.sh`，只接受來自該頁面的請求；沒有登入機制）
 - Log：存放在大空間的 `/data` 分區 `/data/log`（`riserbotd-`、`frontend-`、`ipc-` 加日期 `.log`），只保留最近 14 天；IPC log 會遮掉 token／密碼。可在 `http://riserbot-os.local:8080` 的 **Logs** 頁調閱與下載

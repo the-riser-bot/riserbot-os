@@ -124,6 +124,12 @@
       <tbody>
         <tr><th scope="row">Backend</th><td><span class="stat"><i class="dot" id="dot-backend"></i><span id="st-backend">—</span></span></td></tr>
         <tr><th scope="row">Frontend</th><td><span class="stat"><i class="dot" id="dot-frontend"></i><span id="st-frontend">—</span></span></td></tr>
+        <tr><th scope="row">Service</th><td>
+          <button type="button" class="pure-button" id="svc-start" data-action="start">Start</button>
+          <button type="button" class="pure-button" id="svc-stop" data-action="stop">Stop</button>
+          <button type="button" class="pure-button" id="svc-restart" data-action="restart">Restart</button>
+          <div id="svc-msg" role="status" style="margin-top:.4rem;color:#909399"></div>
+        </td></tr>
         <tr><th scope="row">Uptime</th><td id="st-uptime">—</td></tr>
         <tr><th scope="row">Load</th><td id="st-load">—</td></tr>
         <tr><th scope="row">Data disk</th><td><span id="st-disk">—</span><div class="meter"><i id="st-disk-bar"></i></div></td></tr>

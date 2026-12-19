@@ -60,7 +60,10 @@ echo ">>> [post-build] Setting riserbotd (S95) and riserbot-frontend (S96) to st
 chmod +x "${TARGET_DIR}/etc/init.d/S95riserbotd" \
          "${TARGET_DIR}/etc/init.d/S96riserbot-frontend" \
          "${TARGET_DIR}/etc/init.d/S97logkeeper" \
-         "${TARGET_DIR}/usr/local/bin/logkeeper.sh"
+         "${TARGET_DIR}/usr/local/bin/logkeeper.sh" \
+         "${TARGET_DIR}/etc/init.d/S98svcctl" \
+         "${TARGET_DIR}/usr/local/bin/svcctl-http.sh" \
+         "${TARGET_DIR}/root/riserbot.sh"
 
 echo ">>> [post-build] Pointing /etc/resolv.conf at NetworkManager's resolv.conf..."
 # Buildroot's default link is ../tmp/resolv.conf, which nobody writes (NetworkManager keeps its copy under /run/NetworkManager),

@@ -1,5 +1,6 @@
 /*
   Console routing + Logs page
+  The Service buttons POST to http://<host>:8081/service (svcctl-http.sh, started by S98svcctl).
   #info also polls /status.json (written by logkeeper.sh every 5 s) for the service status card.
   Routes: #info (default) / #update / #logs, shown by toggling [data-page] sections and the active sidebar link.
   Logs: /logs/index.json (written by logkeeper.sh) lists the files; /logs/<name> is served statically from /data/log.
@@ -62,6 +63,32 @@ function tailText(text, max) {
       el("stat-note").textContent = "(status unavailable)";
     }
   }
+
+  // Start / Stop / Restart both services through /root/riserbot.sh: the :8081 endpoint (svcctl-http.sh) runs it.
+  const SVC_LABEL = { start: "Start", stop: "Stop", restart: "Restart" };
+  let svcBusy = false;
+
+  async function serviceAction(action) {
+    if (svcBusy) return;
+    if (action !== "start" && !confirm(`${SVC_LABEL[action]} the RiserBot backend and frontend? The touch screen UI will go away for a moment.`)) return;
+    svcBusy = true;
+    document.querySelectorAll("[data-action]").forEach((b) => { b.disabled = true; });
+    el("svc-msg").textContent = `${SVC_LABEL[action]}...`;
+    try {
+      const r = await fetch(`http://${location.hostname}:8081/service?action=${action}`, { method: "POST" });
+      if (r.status === 409) throw new Error("another command is still running");
+      if (!r.ok) throw new Error("rejected (" + r.status + ")");
+      el("svc-msg").textContent = `${SVC_LABEL[action]}: command sent, updating status...`;
+      for (let i = 0; i < 8; i++) { await new Promise((ok) => setTimeout(ok, 2000)); await loadStatus(); }
+      el("svc-msg").textContent = "";
+    } catch (e) {
+      el("svc-msg").textContent = `${SVC_LABEL[action]} failed: ${e.message === "Failed to fetch" ? "service control (port 8081) is not reachable" : e.message}`;
+    }
+    svcBusy = false;
+    document.querySelectorAll("[data-action]").forEach((b) => { b.disabled = false; });
+  }
+
+  document.querySelectorAll("[data-action]").forEach((b) => b.addEventListener("click", () => serviceAction(b.dataset.action)));
 
   function route() {
     const name = routes.includes(location.hash.slice(1)) ? location.hash.slice(1) : "info";
