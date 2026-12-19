@@ -62,6 +62,7 @@ case "$1" in
         fi
         grow_partition
         bind_persistent
+        mkdir -p /data/log  # logs (riserbotd, frontend, IPC); S97logkeeper rotates them and keeps 14 days
         echo "OK"
         ;;
     stop)

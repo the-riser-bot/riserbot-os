@@ -1,0 +1,30 @@
+#!/bin/sh
+# Start/stop logkeeper: dates the undated logs per day, deletes logs older than 14 days, refreshes
+# /data/log/index.json for the Logs page on :8080 (see /usr/local/bin/logkeeper.sh).
+# One pass runs synchronously first (boot-time cleanup), then the loop runs in the background.
+
+DAEMON="/usr/local/bin/logkeeper.sh"
+PIDFILE="/var/run/logkeeper.pid"
+
+case "$1" in
+    start)
+        printf "Starting logkeeper: "
+        "$DAEMON" --once
+        start-stop-daemon -S -q -b -m -p "$PIDFILE" -x "$DAEMON"
+        [ $? = 0 ] && echo "OK" || echo "FAIL"
+        ;;
+    stop)
+        printf "Stopping logkeeper: "
+        start-stop-daemon -K -q -p "$PIDFILE"
+        rm -f "$PIDFILE"
+        echo "OK"
+        ;;
+    restart|reload)
+        "$0" stop
+        "$0" start
+        ;;
+    *)
+        echo "Usage: $0 {start|stop|restart}"
+        exit 1
+        ;;
+esac

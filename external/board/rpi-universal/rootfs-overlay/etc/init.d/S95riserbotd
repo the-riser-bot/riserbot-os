@@ -2,17 +2,20 @@
 # Start/stop riserbotd (RiserBot hub: UI socket, desktop agent :8000, Wi-Fi, pomodoro, ...)
 # Order: S95riserbotd starts first, S96riserbot-frontend after it; shutdown runs in the reverse order.
 # Config: /etc/riserbot/config.json (created on the first change; set agent.token there for the desktop agent)
-# Log:    /var/log/riserbotd.log
+# Logs:   /data/log (fallback /var/log): riserbotd-YYYY-MM-DD.log and ipc-YYYY-MM-DD.log are written by the daemon itself
+#         (RISERBOT_LOG_DIR); riserbotd-stderr.log holds only crash output and is dated by S97logkeeper. Kept 14 days.
 
 DAEMON="/usr/bin/riserbotd"
 PIDFILE="/var/run/riserbotd.pid"
-LOG="/var/log/riserbotd.log"
+if grep -q " /data " /proc/mounts; then LOGDIR=/data/log; else LOGDIR=/var/log; fi
+LOG="$LOGDIR/riserbotd-stderr.log"
 SOCK="/run/riserbot/frontend.sock"
 
 case "$1" in
     start)
         printf "Starting riserbotd: "
-        mkdir -p /run/riserbot /etc/riserbot /var/log
+        mkdir -p /run/riserbot /etc/riserbot "$LOGDIR"
+        export RISERBOT_LOG_DIR="$LOGDIR"
         # exec makes the pid recorded by -m the pid of riserbotd itself; the shell only redirects the log (it would be lost with -b)
         start-stop-daemon -S -q -b -m -p "$PIDFILE" -x /bin/sh -- -c "exec $DAEMON >>$LOG 2>&1"
         if [ $? != 0 ]; then

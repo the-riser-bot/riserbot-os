@@ -1,17 +1,18 @@
 #!/bin/sh
 # Start/stop riserbot-frontend (Slint touch UI, full screen on DRM/KMS)
 # Starts after S95riserbotd (the backend); it also keeps retrying if the socket is not there yet.
-# Log: /var/log/riserbot-frontend.log
+# Log: /data/log/frontend.log (fallback /var/log); S97logkeeper dates it per day and keeps 14 days
 
 DAEMON="/usr/bin/riserbot-frontend"
 PIDFILE="/var/run/riserbot-frontend.pid"
-LOG="/var/log/riserbot-frontend.log"
+if grep -q " /data " /proc/mounts; then LOGDIR=/data/log; else LOGDIR=/var/log; fi
+LOG="$LOGDIR/frontend.log"
 SOCK="/run/riserbot/frontend.sock"
 
 case "$1" in
     start)
         printf "Starting riserbot-frontend: "
-        mkdir -p /var/log
+        mkdir -p "$LOGDIR"
         [ -S "$SOCK" ] || printf "(no %s yet, the UI will keep retrying) " "$SOCK"
         # exec makes the pid recorded by -m the pid of the frontend itself; the shell sets the environment and the log
         start-stop-daemon -S -q -b -m -p "$PIDFILE" -x /bin/sh -- -c \
