@@ -23,3 +23,4 @@ Output in `out/artifacts/`:
 - Login: `root` / `root`, hostname `riserbot-os.local`
 - Wi-Fi: `nmcli device wifi connect "<SSID>" password "<PASSWORD>"`
 - OTA: open `http://riserbot-os.local:8080`, upload the `.swu`, reboot
+- Logs: kept on the large `/data` partition in `/data/log` (`riserbotd-`, `frontend-`, `ipc-` + date `.log`), last 14 days only; the IPC log masks tokens/passwords. Browse and download them from the **Logs** page at `http://riserbot-os.local:8080`
