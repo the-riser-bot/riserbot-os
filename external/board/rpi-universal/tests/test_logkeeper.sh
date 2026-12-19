@@ -15,13 +15,19 @@ run
 python3 -c "import json,sys; d=json.load(open('$WEB_DIR/logs/index.json')); assert d['files']==[] and 'generated' in d" || fail "empty index"
 
 # (a) undated log from yesterday is rotated; today's stays
-echo "line1" > "$LOG_DIR/frontend.log"; touch -d "2026-12-18 10:00:00" "$LOG_DIR/frontend.log"
-echo "cur" > "$LOG_DIR/riserbotd-stderr.log"; touch -d "2026-12-19 08:00:00" "$LOG_DIR/riserbotd-stderr.log"
-# (b) retention
+# the keeper remembers the day of its previous pass in .last_day (no stat / date -d on the target busybox)
+echo 2026-12-18 > "$LOG_DIR/.last_day"
+echo "line1" > "$LOG_DIR/frontend.log"
+# (b) retention (cutoff = TODAY - 14 days = 2026-12-05; month boundaries are computed too)
 echo old > "$LOG_DIR/ipc-2026-12-04.log"
 echo edge > "$LOG_DIR/ipc-2026-12-05.log"
 # (f) hostile names
 echo x > "$LOG_DIR/weird name.log"
+echo "x" > "$LOG_DIR/ipc-2026-11-30.log"
+run
+[ ! -e "$LOG_DIR/ipc-2026-11-30.log" ] || fail "old file across a month boundary kept"
+# today's undated log written after the rotation stays (same day, second pass)
+echo "cur" > "$LOG_DIR/riserbotd-stderr.log"
 run
 [ -f "$LOG_DIR/frontend-2026-12-18.log" ] || fail "frontend not rotated"
 grep -q line1 "$LOG_DIR/frontend-2026-12-18.log" || fail "rotated content"
@@ -38,9 +44,15 @@ assert "weird name.log" not in names, names
 assert "frontend-2026-12-18.log" in names and "ipc-2026-12-05.log" in names and "ipc-2026-12-04.log" not in names, names
 for f in d["files"]:
     assert f["size"] == os.path.getsize(os.path.join(sys.argv[2], f["name"])), f
-m = [f["mtime"] for f in d["files"]]
-assert m == sorted(m, reverse=True), "not newest first"
+days = [f["day"] for f in d["files"]]
+assert days == sorted(days, reverse=True), "not newest first"
+assert [f["day"] for f in d["files"] if f["name"] == "riserbotd-stderr.log"] == ["2026-12-19"], d
 PY
 # (e) symlink
 [ "$(readlink "$WEB_DIR/logs")" = "$LOG_DIR" ] || fail "symlink target"
+# unsynced clock (no RTC, before chrony): nothing is rotated or deleted
+echo 2026-12-18 > "$LOG_DIR/.last_day"; echo "late" > "$LOG_DIR/frontend.log"; echo "e" > "$LOG_DIR/ipc-2026-01-01.log"
+TODAY=1970-01-01 sh "$KEEPER" --once || fail "keeper exit (unsynced)"
+[ -s "$LOG_DIR/frontend.log" ] && [ -e "$LOG_DIR/ipc-2026-01-01.log" ] || fail "unsynced clock must not rotate or delete"
+[ "$(cat "$LOG_DIR/.last_day")" = "2026-12-18" ] || fail ".last_day touched on unsynced clock"
 echo "logkeeper ok"

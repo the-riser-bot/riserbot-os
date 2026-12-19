@@ -54,7 +54,7 @@ function tailText(text, max) {
       const tr = body.insertRow();
       tr.insertCell().textContent = f.name;
       tr.insertCell().textContent = formatSize(f.size);
-      tr.insertCell().textContent = new Date(f.mtime * 1000).toLocaleString("en-GB");
+      tr.insertCell().textContent = f.day;
       const actions = tr.insertCell();
       const view = document.createElement("button");
       view.type = "button";

@@ -21,7 +21,7 @@
 - Masked JSON keys (case-insensitive substring of the key): `token`, `password`, `psk`, `secret`, `apikey`. Value replaced by `"***"`.
 - IPC line format: `<ISO local time> <-|-> <raw JSON line, masked>`; `<-` = frontend to backend, `->` = backend to frontend.
 - Web: left sidebar, three entries only (System Info, Firmware Update, Logs), no WordPress-style title bar; white sidebar, blue (`#409eff`) active item, light-gray (`#f0f2f5`) content with white cards. Existing `app.js` element ids and upload behavior unchanged.
-- `index.json` format: `{"generated":<epoch>,"files":[{"name":"ipc-2026-12-19.log","size":123,"mtime":1766000000}]}`, newest first.
+- `index.json` format: `{"generated":<epoch>,"files":[{"name":"ipc-2026-12-19.log","size":123,"day":"2026-12-19"}]}`, newest first.
 
 ## Review Focus
 
@@ -120,3 +120,7 @@
 - [ ] **Step 3: On hardware (user flashes/OTA):** `ls /data/log` shows the three dated logs after a minute; `curl http://riserbot-os.local:8080/logs/index.json` lists them; open :8080 and check all three sections, OTA upload still works, a Wi-Fi password set from the UI appears as `"***"` in `ipc-*.log`, and download works. Specifically confirm swupdate's server follows the symlink and answers `Range`; if it does not follow symlinks, replace the symlink with a bind mount in `S02datapart`.
 - [ ] **Step 4:** Reboot once and confirm logs persist; OTA once and confirm `/data/log` survives.
 - [ ] **Step 5: Commit** (riserbot-os): `git commit -am "release: persistent logs and web console"`
+
+## Amendment (2026-12-19, after on-device check)
+
+The target busybox has no `stat` and `date -d @N` fails. `logkeeper.sh` was rewritten without them: sizes via `wc -c`, day change detected through `$LOG_DIR/.last_day`, retention cutoff by pure-shell date arithmetic, and `index.json` carries `"day":"YYYY-MM-DD"` instead of `mtime`. Rotation and deletion are skipped while the clock is unsynced (year < 2024).
