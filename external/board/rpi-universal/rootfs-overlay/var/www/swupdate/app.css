@@ -1,0 +1,127 @@
+/* RiserBot console page styles: layout and components on top of md3/ (colours come from theme.css) */
+/* Colours: /theme.css (the UI's black dark theme, edited by hand). md3/ is dejesusbg/md3, vendored unchanged. */
+body { --accent: var(--color-primary); --on-accent: var(--color-on-primary); padding: 0 !important;
+       font: var(--font-body-l); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+h3, h4 { margin: 0 0 1rem; font-family: inherit; }
+h3 { font-size: 1.5rem; font-weight: 500; }
+h4 { font-size: 1.1rem; font-weight: 500; padding-top: 1rem; }
+table.info { border-collapse: collapse; }
+table.info th, table.info td { padding: .6rem .5rem; border-bottom: 1px solid var(--color-outline-variant); text-align: left; }
+table.info tr:last-child > * { border-bottom: 0; }
+select { padding: .45rem .6rem; font: inherit; color: var(--color-on-surface); background: var(--color-surface-e1);
+         border: 1px solid var(--color-outline); border-radius: .5rem; }
+.md3-btn { justify-content: center; cursor: pointer; }
+.md3-btn[disabled] { opacity: .38; cursor: not-allowed; }
+.shell { display: flex; min-height: 100vh; }
+nav { flex: none; width: 13.75rem; box-sizing: border-box; padding: 1rem .75rem; background: var(--color-surface-e1);
+      border-right: 1px solid var(--color-outline-variant); }
+nav a.brand { display: block; margin: .25rem 0 1.25rem; padding: .5rem 0; }
+nav a.brand:hover { background: none; }
+nav .brand img { display: block; width: 100%; max-width: 8rem; height: auto; margin: 0 auto; }
+nav a { display: flex; align-items: center; gap: .6rem; margin-bottom: .25rem; padding: .7rem .75rem;
+        border-radius: 2rem; color: var(--color-on-surface-variant); text-decoration: none; }
+nav a:hover { background: var(--hover); }
+nav a.active { background: var(--color-secondary-container); color: var(--color-on-secondary-container); }
+nav svg { flex: none; width: 1.1rem; height: 1.1rem; }
+main { flex: 1; min-width: 0; padding: 1.5rem 1.25rem; }
+/* Wide screens: two columns (info | status, upgrade | messages, files | viewer) */
+.cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 1rem; align-items: start; }
+@media (min-width: 64rem) { .cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+main h3 { margin: 0 0 1rem; font-weight: 500; }
+.panel { margin-bottom: 1rem; padding: 0 1rem 1rem; background: var(--color-surface-e2);
+         border-radius: .75rem; }
+.stat { display: flex; align-items: center; gap: .5rem; }
+.dot { flex: none; width: .7rem; height: .7rem; border-radius: 50%; background: var(--color-outline); }
+.dot.ok { background: #5dc27a; }
+.dot.bad { background: var(--accent); }
+.meter { height: .5rem; margin-top: .35rem; border-radius: .25rem; background: var(--color-surface-e4); overflow: hidden; }
+.meter > i { display: block; height: 100%; width: 0; background: var(--accent); }
+.svc .md3-btn { width: 6.5rem; }
+#svc-msg { min-height: 1.2rem; margin-top: .5rem; color: var(--color-on-surface-variant); }
+.tools { display: flex; align-items: center; gap: .75rem; padding: 1rem 0 .5rem; }
+#logs-empty { padding: 1rem 0; color: var(--color-on-surface-variant); }
+#logview { box-sizing: border-box; min-height: 20rem; max-height: 70vh; overflow: auto; margin: 0; padding: .75rem;
+           background: var(--color-surface-e1); border: 1px solid var(--color-outline-variant); border-radius: .5rem; font-size: .85rem;
+           white-space: pre-wrap; overflow-wrap: anywhere; }
+.panel .row { margin-bottom: 0; }
+/* The progress bar stacks two copies of the text: dark text underneath, white text on red on top, clipped by percentage */
+.bar { --percent: 0; position: relative; height: 2.2rem; margin: 1.25rem 0;
+       overflow: hidden; border: 1px solid var(--color-outline-variant); border-radius: 1.2rem;
+       background: var(--color-surface-e1); }
+.bar span { position: absolute; inset: 0; line-height: 2.2rem; text-align: center;
+            white-space: nowrap; }
+.bar .fill { background: var(--accent); color: var(--on-accent);
+             clip-path: inset(0 calc(100% - var(--percent) * 1%) 0 0); }
+[hidden] { display: none !important; }
+.info { width: 100%; }
+.info th { width: 1%; white-space: nowrap; text-align: left; }
+.info td { overflow-wrap: anywhere; }
+.row { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.25rem; }
+.button-accent { flex: none; width: 8.5rem; background: var(--accent);
+                 color: var(--on-accent); font-size: 1.05rem; }
+#filename { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis;
+            white-space: nowrap; }
+/* The title row is the toggle: arrow down = collapsed, arrow up = expanded */
+.logbox:not([open]) { padding-bottom: 0; }
+.logbox summary { display: block; cursor: pointer; }  /* block: removes the default triangle */
+.logbox summary::-webkit-details-marker { display: none; }
+.logbox h4 { display: flex; align-items: center; gap: .5rem; }
+.logbox:not([open]) svg { transform: rotate(180deg); }
+#log { box-sizing: border-box; height: 24rem; overflow-y: auto; margin: 0;
+       padding: .75rem; border: 1px solid var(--color-outline-variant); border-radius: .5rem; background: var(--color-surface-e1);
+       font-size: .85rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.nav-toggle { display: none; }
+.side-toggle { display: flex; align-items: center; justify-content: center; width: 100%; margin: 0 0 .5rem;
+               padding: .5rem; background: none; color: var(--color-on-surface-variant); border: 0; border-radius: 2rem; cursor: pointer; }
+.side-toggle:hover { background: var(--hover); }
+.side-toggle svg { width: 1.1rem; height: 1.1rem; }
+/* Desktop collapsed: icons only; the text shows as a hint (title tooltip) */
+@media (min-width: 48.01rem) {
+  nav { display: flex; flex-direction: column; transition: width .15s; }
+  .nav-links { display: flex; flex-direction: column; flex: 1; }
+  .nav-links a.gh { margin-top: auto; }
+  nav.collapsed { width: 4rem; padding-left: .5rem; padding-right: .5rem; }
+  nav a.brand { display: none; }
+  nav.collapsed .label { display: none; }
+  nav.collapsed .nav-links a { justify-content: center; padding-left: 0; padding-right: 0; }
+}
+#logs-table td.act { white-space: nowrap; }
+/* Phone / narrow: Bootstrap-style top navbar (brand + hamburger), links collapse into a dropdown */
+@media (max-width: 48rem) {
+  .shell { flex-direction: column; }
+  nav { position: sticky; top: 0; z-index: 10; display: flex; flex-wrap: wrap; align-items: center; width: auto;
+        padding: .5rem .75rem; border-right: 0; border-bottom: 1px solid var(--color-outline-variant); }
+  nav a.brand { margin: 0; padding: 0; }
+  nav .brand img { width: auto; height: 2rem; margin: 0; }
+  .nav-toggle { display: inline-flex; align-items: center; justify-content: center; margin-left: auto;
+                width: 2.6rem; height: 2.2rem; padding: 0; background: none; color: var(--color-on-surface-variant);
+                border: 1px solid var(--color-outline); border-radius: .5rem; cursor: pointer; }
+  .side-toggle { display: none; }
+  .nav-links a.gh { display: none; }
+  .nav-toggle svg { width: 1.3rem; height: 1.3rem; }
+  .nav-links { display: none; flex-basis: 100%; padding-top: .5rem; }
+  nav.open .nav-links { display: block; }
+  main { padding: 1rem .75rem; }
+  main h3 { margin-bottom: .75rem; }
+  .tools { flex-wrap: wrap; gap: .5rem .75rem; }
+  /* Log list: each file becomes a small card instead of a cramped 4-column table */
+  #logs-table, #logs-table tbody, #logs-table tr, #logs-table td { display: block; }
+  #logs-table thead { display: none; }
+  #logs-table tr { margin-bottom: .75rem; padding: .5rem .75rem; border: 1px solid var(--color-outline-variant); border-radius: .5rem; }
+  #logs-table td { padding: .2rem 0; border: 0; }
+  #logs-table td:first-child { font-weight: 600; overflow-wrap: anywhere; }
+  #logs-table td[data-label]::before { content: attr(data-label) ": "; color: var(--color-on-surface-variant); }
+  #logs-table td.act { display: flex; gap: .5rem; padding-top: .5rem; }
+  #logs-table td.act .md3-btn { flex: 1; margin: 0 !important; text-align: center; }
+  #logview { min-height: 12rem; max-height: 60vh; padding: .5rem; font-size: .75rem; }
+}
+@media (max-width: 30rem) {
+  .row { gap: .5rem; }
+  .panel { padding: 0 .75rem .75rem; }
+  .button-accent { width: 6rem; padding-left: 0; padding-right: 0; font-size: .95rem; }
+  .svc .md3-btn { width: 5rem; }
+  #log { height: 16rem; font-size: .75rem; }
+}
+
+.muted { font-weight: 400; color: var(--color-on-surface-variant); }
+.restart-row { margin-top: 1.25rem; }

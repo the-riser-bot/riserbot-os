@@ -90,7 +90,24 @@ function tailText(text, max) {
 
   document.querySelectorAll("[data-action]").forEach((b) => b.addEventListener("click", () => serviceAction(b.dataset.action)));
 
+  const nav = document.querySelector("nav");
+  function setNav(open) {
+    nav.classList.toggle("open", open);
+    el("nav-toggle").setAttribute("aria-expanded", String(open));
+  }
+  el("nav-toggle").addEventListener("click", () => setNav(!nav.classList.contains("open")));
+
+  const KEY = "sidebarCollapsed";
+  let saved = null;
+  try { saved = localStorage.getItem(KEY); } catch (e) {}
+  nav.classList.toggle("collapsed", saved !== "0");  // collapsed by default
+  el("side-toggle").addEventListener("click", () => {
+    const c = nav.classList.toggle("collapsed");
+    try { localStorage.setItem(KEY, c ? "1" : "0"); } catch (e) {}
+  });
+
   function route() {
+    setNav(false);
     const name = routes.includes(location.hash.slice(1)) ? location.hash.slice(1) : "info";
     document.querySelectorAll("[data-page]").forEach((p) => { p.hidden = p.dataset.page !== name; });
     document.querySelectorAll("nav a").forEach((a) => a.classList.toggle("active", a.dataset.route === name));
@@ -114,16 +131,17 @@ function tailText(text, max) {
     for (const f of rows) {
       const tr = body.insertRow();
       tr.insertCell().textContent = f.name;
-      tr.insertCell().textContent = formatSize(f.size);
-      tr.insertCell().textContent = f.day;
+      const sz = tr.insertCell(); sz.textContent = formatSize(f.size); sz.dataset.label = "Size";
+      const dy = tr.insertCell(); dy.textContent = f.day; dy.dataset.label = "Date";
       const actions = tr.insertCell();
+      actions.className = "act";
       const view = document.createElement("button");
       view.type = "button";
-      view.className = "pure-button";
+      view.className = "md3-btn md3-btn--outlined";
       view.textContent = "View";
       view.addEventListener("click", () => viewFile(f.name));
       const dl = document.createElement("a");
-      dl.className = "pure-button";
+      dl.className = "md3-btn md3-btn--outlined";
       dl.textContent = "Download";
       dl.href = "/logs/" + encodeURIComponent(f.name);
       dl.download = f.name;

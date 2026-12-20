@@ -5,7 +5,7 @@
 # 8080 is swupdate's static server and cannot run scripts, hence this separate port. The page calls it cross-origin.
 # Guards: strict action whitelist; a browser request must come from this device's own :8080 page (Origin check, so another
 # web page cannot trigger it); one command at a time (409 while one is running). There is no login, like the rest of :8080.
-# Env (tests): RISERBOT_SH (default /root/riserbot.sh), LOCK_DIR (default /run/svcctl.lock), PAGE_PORT (default 8080)
+# Env (tests): RISERBOT_SH (default /root/riserbot.sh), LOCK_DIR (default /run/svcctl.lock), PAGE_PORT (default 8080),
 
 RB="${RISERBOT_SH:-/root/riserbot.sh}"
 LOCK_DIR="${LOCK_DIR:-/run/svcctl.lock}"
