@@ -23,7 +23,6 @@ function progress(percent, label) {
   $("progress").setAttribute("aria-valuenow", percent);
   $("progress").setAttribute("aria-valuetext", label);
   $("progress-text").textContent = label;
-  $("progress-fill").textContent = label;
 }
 
 function buttons() {

@@ -97,14 +97,7 @@ function tailText(text, max) {
   }
   el("nav-toggle").addEventListener("click", () => setNav(!nav.classList.contains("open")));
 
-  const KEY = "sidebarCollapsed";
-  let saved = null;
-  try { saved = localStorage.getItem(KEY); } catch (e) {}
-  nav.classList.toggle("collapsed", saved !== "0");  // collapsed by default
-  el("side-toggle").addEventListener("click", () => {
-    const c = nav.classList.toggle("collapsed");
-    try { localStorage.setItem(KEY, c ? "1" : "0"); } catch (e) {}
-  });
+  nav.classList.add("collapsed");  // desktop sidebar is always the icon rail
 
   function route() {
     setNav(false);

@@ -1,122 +1,172 @@
-/* RiserBot console page styles: layout and components on top of md3/ (colours come from theme.css) */
-/* Colours: /theme.css (the UI's black dark theme, edited by hand). md3/ is dejesusbg/md3, vendored unchanged. */
-body { --accent: var(--color-primary); --on-accent: var(--color-on-primary); padding: 0 !important;
-       font: var(--font-body-l); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-h3, h4 { margin: 0 0 1rem; font-family: inherit; }
-h3 { font-size: 1.5rem; font-weight: 500; }
-h4 { font-size: 1.1rem; font-weight: 500; padding-top: 1rem; }
-table.info { border-collapse: collapse; }
-table.info th, table.info td { padding: .6rem .5rem; border-bottom: 1px solid var(--color-outline-variant); text-align: left; }
-table.info tr:last-child > * { border-bottom: 0; }
-select { padding: .45rem .6rem; font: inherit; color: var(--color-on-surface); background: var(--color-surface-e1);
-         border: 1px solid var(--color-outline); border-radius: .5rem; }
-.md3-btn { justify-content: center; cursor: pointer; }
-.md3-btn[disabled] { opacity: .38; cursor: not-allowed; }
+/* RiserBot console page styles: layout and components on top of md3/ (colours come from theme.css)
+   Follows Material Design 3: colour roles, type scale (--font-*), shape scale (--shape-*), state layers, 48dp touch targets.
+   md3/ is dejesusbg/md3, vendored unchanged; every override lives here. */
+:root { --font-name: "Google Sans Flex", system-ui; }   /* loaded from the Google Fonts CDN in index.html; md3/ falls back to Roboto / sans-serif */
+body { --accent: var(--color-primary); --on-accent: var(--color-on-primary); padding: 0 !important; font: var(--font-body-l); }
+[hidden] { display: none !important; }
+.muted { font-weight: 400; color: var(--color-on-surface-variant); }
+
+/* ---- Type: page title = headline-small, panel title = title-medium, table head = label-large ---- */
+h3, h4 { margin: 0; }
+main h3 { margin: 0 0 1rem; font: var(--font-headline-s); font-weight: 400; }
+h4 { padding: 1rem 0 .5rem; font: var(--font-title-m); letter-spacing: .01rem; }
+.info thead th { font: var(--font-label-l); color: var(--color-on-surface-variant); }
+#log, #logview { font: 400 .85rem/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+
+/* ---- Layout ---- */
 .shell { display: flex; min-height: 100vh; }
-nav { flex: none; width: 13.75rem; box-sizing: border-box; padding: 1rem .75rem; background: var(--color-surface-e1);
-      border-right: 1px solid var(--color-outline-variant); }
-nav a.brand { display: block; margin: .25rem 0 1.25rem; padding: .5rem 0; }
-nav a.brand:hover { background: none; }
-nav .brand img { display: block; width: 100%; max-width: 8rem; height: auto; margin: 0 auto; }
-nav a { display: flex; align-items: center; gap: .6rem; margin-bottom: .25rem; padding: .7rem .75rem;
-        border-radius: 2rem; color: var(--color-on-surface-variant); text-decoration: none; }
-nav a:hover { background: var(--hover); }
-nav a.active { background: var(--color-secondary-container); color: var(--color-on-secondary-container); }
-nav svg { flex: none; width: 1.1rem; height: 1.1rem; }
-main { flex: 1; min-width: 0; padding: 1.5rem 1.25rem; }
-/* Wide screens: two columns (info | status, upgrade | messages, files | viewer) */
+main { flex: 1; min-width: 0; padding: 1.5rem 1.5rem; }
 .cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 1rem; align-items: start; }
 @media (min-width: 64rem) { .cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
-main h3 { margin: 0 0 1rem; font-weight: 500; }
-.panel { margin-bottom: 1rem; padding: 0 1rem 1rem; background: var(--color-surface-e2);
-         border-radius: .75rem; }
-.stat { display: flex; align-items: center; gap: .5rem; }
-.dot { flex: none; width: .7rem; height: .7rem; border-radius: 50%; background: var(--color-outline); }
-.dot.ok { background: #5dc27a; }
-.dot.bad { background: var(--accent); }
-.meter { height: .5rem; margin-top: .35rem; border-radius: .25rem; background: var(--color-surface-e4); overflow: hidden; }
-.meter > i { display: block; height: 100%; width: 0; background: var(--accent); }
-.svc .md3-btn { width: 6.5rem; }
-#svc-msg { min-height: 1.2rem; margin-top: .5rem; color: var(--color-on-surface-variant); }
-.tools { display: flex; align-items: center; gap: .75rem; padding: 1rem 0 .5rem; }
-#logs-empty { padding: 1rem 0; color: var(--color-on-surface-variant); }
-#logview { box-sizing: border-box; min-height: 20rem; max-height: 70vh; overflow: auto; margin: 0; padding: .75rem;
-           background: var(--color-surface-e1); border: 1px solid var(--color-outline-variant); border-radius: .5rem; font-size: .85rem;
-           white-space: pre-wrap; overflow-wrap: anywhere; }
-.panel .row { margin-bottom: 0; }
-/* The progress bar stacks two copies of the text: dark text underneath, white text on red on top, clipped by percentage */
-.bar { --percent: 0; position: relative; height: 2.2rem; margin: 1.25rem 0;
-       overflow: hidden; border: 1px solid var(--color-outline-variant); border-radius: 1.2rem;
-       background: var(--color-surface-e1); }
-.bar span { position: absolute; inset: 0; line-height: 2.2rem; text-align: center;
-            white-space: nowrap; }
-.bar .fill { background: var(--accent); color: var(--on-accent);
-             clip-path: inset(0 calc(100% - var(--percent) * 1%) 0 0); }
-[hidden] { display: none !important; }
+@media (min-width: 64rem) { [data-page="logs"] .cols { grid-template-columns: minmax(0, 1fr); } }  /* list needs width; two columns only from 96rem */
+
+/* ---- Filled card (12dp corners, 16dp padding, no border) ---- */
+.panel { margin-bottom: 1rem; padding: 0 1rem 1rem; background: var(--color-surface-e2); border-radius: var(--shape-md); }
+
+/* ---- Tables ---- */
+table.info { border-collapse: collapse; }
 .info { width: 100%; }
-.info th { width: 1%; white-space: nowrap; text-align: left; }
+table.info th, table.info td { padding: .6rem .5rem; border-bottom: 1px solid var(--color-outline-variant); text-align: left; }
+table.info tr:last-child > * { border-bottom: 0; }
+.info th { width: 1%; white-space: nowrap; }
 .info td { overflow-wrap: anywhere; }
+
+/* ---- Buttons: label-large, 24dp side padding, 40dp high; hover / focus / press are state layers ---- */
+.md3-btn { position: relative; overflow: hidden; justify-content: center; padding: 0 1.5rem; font: var(--font-label-l);
+           letter-spacing: .01rem; cursor: pointer; }
+.md3-btn::after, nav a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: currentColor;
+           opacity: 0; pointer-events: none; transition: opacity .15s; }
+.md3-btn:hover::after, nav a:hover::after { opacity: var(--state-hover); }
+.md3-btn:focus-visible::after, nav a:focus-visible::after { opacity: var(--state-focus); }
+.md3-btn:active::after, nav a:active::after { opacity: var(--state-press); }
+.md3-btn[disabled] { opacity: .38; cursor: not-allowed; }
+.md3-btn[disabled]::after { display: none; }
+.btn-fixed { flex: none; width: 8.5rem; }
+.svc .md3-btn { width: 6.5rem; }
+:is(.md3-btn, nav a, .nav-toggle, select, summary, #log, #logview):focus-visible {
+  outline: 2px solid var(--color-primary); outline-offset: 2px; }
+
+/* ---- Outlined text field (the log type filter): 4dp corners, floating label on the border, 2dp primary on focus ---- */
+.field { position: relative; }
+.field label { position: absolute; top: 0; left: .75rem; padding: 0 .25rem; transform: translateY(-50%);
+               background: var(--color-surface-e2); font: var(--font-body-s); color: var(--color-on-surface-variant); }
+.field:focus-within label { color: var(--color-primary); }
+select { appearance: none; -webkit-appearance: none; min-width: 9rem; height: 3.5rem; box-sizing: border-box; padding: 0 2.5rem 0 1rem;
+         font: var(--font-body-l); color: var(--color-on-surface); border: 1px solid var(--color-outline);
+         border-radius: var(--shape-xs); cursor: pointer; transition: border-color .15s;
+         background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23C6C6C6'%3E%3Cpath d='M7 10l5 5 5-5z'/%3E%3C/svg%3E") no-repeat right .75rem center / 1.5rem; }
+select option { background: var(--color-surface-e3); color: var(--color-on-surface); }
+select:hover { border-color: var(--color-on-surface); }
+select:focus { outline: none; border-color: var(--color-primary); box-shadow: 0 0 0 1px var(--color-primary); }
+
+/* ---- Linear progress indicator: 4dp track, rounded ends; the status text sits above it ---- */
+.progress-label { margin: 1rem 0 .5rem; font: var(--font-body-m); color: var(--color-on-surface-variant); }
+.bar, .meter { position: relative; height: .25rem; overflow: hidden; border-radius: .125rem; background: var(--color-surface-variant); }
+.bar { --percent: 0; margin: 0 0 1.5rem; }
+.bar .fill { display: block; height: 100%; width: calc(var(--percent) * 1%); background: var(--accent); border-radius: .125rem;
+             transition: width .2s; }
+.meter { margin-top: .5rem; }
+.meter > i { display: block; height: 100%; width: 0; background: var(--accent); border-radius: .125rem; }
+
+/* ---- Status ---- */
+.stat { display: flex; align-items: center; gap: .5rem; }
+.dot { flex: none; width: .75rem; height: .75rem; border-radius: 50%; background: var(--color-outline); }
+.dot.ok { background: var(--color-success); }
+.dot.bad { background: var(--color-error); }
+#svc-msg { margin-top: .5rem; font: var(--font-body-m); color: var(--color-on-surface-variant); }
+#svc-msg:empty { display: none; }   /* no message: no extra space under the last row */
+
+/* ---- Rows / tools ---- */
 .row { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.25rem; }
-.button-accent { flex: none; width: 8.5rem; background: var(--accent);
-                 color: var(--on-accent); font-size: 1.05rem; }
-#filename { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis;
-            white-space: nowrap; }
+.panel .row { margin-bottom: 0; }
+.restart-row { margin-top: 1.25rem; }
+#filename { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tools { display: flex; align-items: center; gap: 1rem; padding: 1.5rem 0 .5rem; }
+#logs-empty { padding: 1rem 0; color: var(--color-on-surface-variant); }
+#logs-table td.act { white-space: nowrap; }
+#logs-table td.act .md3-btn { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box;
+  height: 2.5rem; margin: 0 .5rem 0 0; text-decoration: none; vertical-align: middle; }
+#logs-table td.act .md3-btn:last-child { margin-right: 0; }
+#logs-table td:last-child { width: 1%; }
+/* Long file list: the viewer stays on screen while you scroll the list; size and date never wrap */
+@media (min-width: 96rem) {
+  [data-page="logs"] .cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  #logview-card { position: sticky; top: 1rem; }
+  #logview { max-height: calc(100vh - 7rem); }
+}
+@media (min-width: 48.01rem) { #logs-table td:nth-child(2), #logs-table td:nth-child(3) { white-space: nowrap; }
+  #logs-table td:first-child { overflow-wrap: break-word; } }
+
+/* ---- Code / log areas ---- */
+#log, #logview { box-sizing: border-box; overflow: auto; margin: 0; padding: .75rem; white-space: pre-wrap; overflow-wrap: anywhere;
+                 background: var(--color-surface-e1); border: 1px solid var(--color-outline-variant); border-radius: var(--shape-sm); }
+#log { height: 24rem; }
+#logview { min-height: 20rem; max-height: 70vh; }
 /* The title row is the toggle: arrow down = collapsed, arrow up = expanded */
 .logbox:not([open]) { padding-bottom: 0; }
-.logbox summary { display: block; cursor: pointer; }  /* block: removes the default triangle */
+.logbox summary { display: block; cursor: pointer; border-radius: var(--shape-xs); }  /* block: removes the default triangle */
 .logbox summary::-webkit-details-marker { display: none; }
 .logbox h4 { display: flex; align-items: center; gap: .5rem; }
 .logbox:not([open]) svg { transform: rotate(180deg); }
-#log { box-sizing: border-box; height: 24rem; overflow-y: auto; margin: 0;
-       padding: .75rem; border: 1px solid var(--color-outline-variant); border-radius: .5rem; background: var(--color-surface-e1);
-       font-size: .85rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* ---- Navigation drawer (expanded) / navigation rail (collapsed) ---- */
+nav { flex: none; width: 15rem; box-sizing: border-box; padding: .75rem; background: var(--color-surface-e1); }
+nav a { position: relative; display: flex; align-items: center; gap: .75rem; box-sizing: border-box; min-height: 3.5rem; margin-bottom: .25rem;
+        padding: 0 1rem; border-radius: var(--shape-full); font: var(--font-label-l); color: var(--color-on-surface-variant); text-decoration: none; }
+nav a.active { background: var(--nav-indicator); color: var(--on-nav-indicator); font-weight: 600; }
+nav a:focus-visible { outline-color: var(--color-error); }
+nav svg { flex: none; width: 1.5rem; height: 1.5rem; }
+/* Brand: the original RiserBot logo (inverted) at the top; not a destination, so no indicator */
+nav a.brand { min-height: 3.5rem; margin-bottom: .5rem; color: var(--color-on-surface); font: var(--font-title-m); }
+.logo-full { display: block; width: 100%; max-width: 4rem; height: auto; filter: invert(1) brightness(.9); }
 .nav-toggle { display: none; }
-.side-toggle { display: flex; align-items: center; justify-content: center; width: 100%; margin: 0 0 .5rem;
-               padding: .5rem; background: none; color: var(--color-on-surface-variant); border: 0; border-radius: 2rem; cursor: pointer; }
-.side-toggle:hover { background: var(--hover); }
-.side-toggle svg { width: 1.1rem; height: 1.1rem; }
-/* Desktop collapsed: icons only; the text shows as a hint (title tooltip) */
 @media (min-width: 48.01rem) {
-  nav { display: flex; flex-direction: column; transition: width .15s; }
+  /* Fixed to the viewport height so the rail stays put (and its centring is relative to the screen) while the page scrolls */
+  nav { position: sticky; top: 0; align-self: flex-start; height: 100vh; display: flex; flex-direction: column; transition: width .15s; }
   .nav-links { display: flex; flex-direction: column; flex: 1; }
-  .nav-links a.gh { margin-top: auto; }
-  nav.collapsed { width: 4rem; padding-left: .5rem; padding-right: .5rem; }
-  nav a.brand { display: none; }
-  nav.collapsed .label { display: none; }
-  nav.collapsed .nav-links a { justify-content: center; padding-left: 0; padding-right: 0; }
+  /* Equal auto margins above the first link and above GitHub: the three destinations sit centred between the logo and GitHub */
+  .nav-links a:first-child, .nav-links a.gh { margin-top: auto; }
+  /* Rail: 80dp wide, icon over a label-medium caption, 56x32 pill indicator behind the icon */
+  nav.collapsed { width: 5rem; padding-left: .25rem; padding-right: .25rem; align-items: center; }
+  nav.collapsed a.brand { flex-direction: column; justify-content: center; padding: 0; min-height: 2.5rem; }
+  nav.collapsed .nav-links { align-self: stretch; }
+  nav.collapsed .nav-links a { flex-direction: column; justify-content: flex-start; gap: .25rem; min-height: 0; padding: .5rem 0 .75rem;
+                               border-radius: var(--shape-md); background: none; color: var(--color-on-surface-variant); font: var(--font-label-m);
+                               text-align: center; line-height: 1rem; }
+  nav.collapsed .nav-links a::after { display: none; }
+  nav.collapsed .nav-links a.active { color: var(--color-on-surface); }
+  nav.collapsed .nav-links a svg { box-sizing: content-box; padding: .25rem 1rem; border-radius: var(--shape-lg); transition: background-color .15s; }
+  nav.collapsed .nav-links a:hover svg { background: var(--hover); }
+  nav.collapsed .nav-links a.active svg { background: var(--nav-indicator); color: var(--on-nav-indicator); }
 }
-#logs-table td.act { white-space: nowrap; }
-/* View (button) and Download (link) must look identical: same padding, no underline, same height */
-#logs-table td.act .md3-btn { display: inline-flex; align-items: center; justify-content: center;
-  box-sizing: border-box; height: 2.25rem; margin: 0 .5rem 0 0; padding: 0 1rem;
-  font: var(--font-label-l); line-height: 1; text-decoration: none; vertical-align: middle; }
-#logs-table td.act .md3-btn:last-child { margin-right: 0; }
-#logs-table td:last-child { width: 1%; }
-/* Phone / narrow: Bootstrap-style top navbar (brand + hamburger), links collapse into a dropdown */
+
+/* ---- Phone / narrow: top app bar (brand + menu button) and a modal-style drawer of destinations ---- */
 @media (max-width: 48rem) {
   .shell { flex-direction: column; }
   nav { position: sticky; top: 0; z-index: 10; display: flex; flex-wrap: wrap; align-items: center; width: auto;
-        padding: .5rem .75rem; border-right: 0; border-bottom: 1px solid var(--color-outline-variant); }
-  nav a.brand { margin: 0; padding: 0; }
-  nav .brand img { width: auto; height: 2rem; margin: 0; }
-  .nav-toggle { display: inline-flex; align-items: center; justify-content: center; margin-left: auto;
-                width: 2.6rem; height: 2.2rem; padding: 0; background: none; color: var(--color-on-surface-variant);
-                border: 1px solid var(--color-outline); border-radius: .5rem; cursor: pointer; }
-  .side-toggle { display: none; }
+        padding: .5rem .75rem; }
+  /* Top bar shows the original full logo, inverted (the file is drawn in #111) instead of mark + text */
+  nav a.brand { margin: 0; min-height: 3rem; }
+  .logo-full { height: 2.5rem; width: auto; max-width: none; }
+  .nav-toggle { display: inline-flex; align-items: center; justify-content: center; margin-left: auto; width: 3rem; height: 3rem; padding: 0;
+                background: none; color: var(--color-on-surface-variant); border: 0; border-radius: var(--shape-full); cursor: pointer; }
+  .nav-toggle:hover { background: var(--hover); }
+  .nav-toggle svg { width: 1.5rem; height: 1.5rem; }
   .nav-links a.gh { display: none; }
-  .nav-toggle svg { width: 1.3rem; height: 1.3rem; }
   .nav-links { display: none; flex-basis: 100%; padding-top: .5rem; }
   nav.open .nav-links { display: block; }
   main { padding: 1rem .75rem; }
   main h3 { margin-bottom: .75rem; }
-  .tools { flex-wrap: wrap; gap: .5rem .75rem; }
-  /* Log list: each file becomes a small card instead of a cramped 4-column table */
+  .md3-btn, #logs-table td.act .md3-btn { height: 3rem; }
+  .tools { flex-wrap: wrap; gap: .5rem 1rem; }
+  /* Log list: each file becomes an outlined card instead of a cramped 4-column table */
   #logs-table, #logs-table tbody, #logs-table tr, #logs-table td { display: block; }
   #logs-table thead { display: none; }
-  #logs-table tr { margin-bottom: .75rem; padding: .5rem .75rem; border: 1px solid var(--color-outline-variant); border-radius: .5rem; }
+  #logs-table tr { margin-bottom: .75rem; padding: .5rem .75rem; border: 1px solid var(--color-outline-variant); border-radius: var(--shape-md); }
   #logs-table td { padding: .2rem 0; border: 0; }
   #logs-table td:first-child { font-weight: 600; overflow-wrap: anywhere; }
   #logs-table td[data-label]::before { content: attr(data-label) ": "; color: var(--color-on-surface-variant); }
+  #logs-table td:last-child { width: auto; }
   #logs-table td.act { display: flex; gap: .5rem; padding-top: .5rem; }
   #logs-table td.act .md3-btn { flex: 1; margin: 0 !important; text-align: center; }
   #logview { min-height: 12rem; max-height: 60vh; padding: .5rem; font-size: .75rem; }
@@ -124,43 +174,8 @@ main h3 { margin: 0 0 1rem; font-weight: 500; }
 @media (max-width: 30rem) {
   .row { gap: .5rem; }
   .panel { padding: 0 .75rem .75rem; }
-  .button-accent { width: 6rem; padding-left: 0; padding-right: 0; font-size: .95rem; }
-  .svc .md3-btn { width: 5rem; }
+  .btn-fixed { width: 6rem; padding-left: 0; padding-right: 0; }
+  .svc .md3-btn { width: 5rem; padding: 0; }
   #log { height: 16rem; font-size: .75rem; }
 }
-
-.muted { font-weight: 400; color: var(--color-on-surface-variant); }
-.restart-row { margin-top: 1.25rem; }
-
-/* ---- Material 3 alignment (m3.material.io): type scale, shape, state layers, focus, touch targets ---- */
-/* Buttons: label-large text, 24dp side padding, 40dp height (already), pressed = 12% state layer, visible keyboard focus */
-.md3-btn { padding: 0 1.5rem; font: var(--font-label-l); letter-spacing: .01rem; transition: box-shadow .15s, background-color .15s; }
-.md3-btn:active:not([disabled]) { box-shadow: inset 0 0 1.25rem 1.25rem rgba(255,255,255,.12); }
-.md3-btn:focus-visible, nav a:focus-visible, .side-toggle:focus-visible, .nav-toggle:focus-visible,
-select:focus-visible, summary:focus-visible, #log:focus-visible, #logview:focus-visible {
-  outline: 2px solid var(--color-primary); outline-offset: 2px; }
-/* Navigation items: label-large, 56dp-ish pill (M3 navigation drawer active indicator) */
-nav a { font: var(--font-label-l); min-height: 3rem; box-sizing: border-box; padding: .5rem 1rem; transition: background-color .15s; }
-nav a.active { font-weight: 600; }
-/* Page title = headline-small, panel title = title-medium, table header = label-large in on-surface-variant */
-main h3 { font-size: 1.5rem; line-height: 2rem; font-weight: 400; }
-h4 { font-size: 1rem; line-height: 1.5rem; font-weight: 500; letter-spacing: .01rem; }
-.info thead th { font: var(--font-label-l); color: var(--color-on-surface-variant); }
-/* Filled card: 12dp corners, no border; text field (select): 4dp corners, primary 2dp border on focus */
-select { border-radius: .25rem; min-height: 2.5rem; cursor: pointer; transition: border-color .15s; }
-select:hover { border-color: var(--color-on-surface); }
-select:focus { outline: none; border-color: var(--color-primary); box-shadow: 0 0 0 1px var(--color-primary); }
-/* Code/log areas: monospace body-medium */
-#log, #logview { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; line-height: 1.5; }
-/* Touch targets: 48dp minimum on phones */
-@media (max-width: 48rem) {
-  .md3-btn { height: 3rem; }
-  #logs-table td.act .md3-btn { height: 3rem; }
-  nav a { min-height: 3rem; }
-}
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
-/* Sidebar: normal dark surface; only the active item is dark red */
-nav a.active { background: #8c1d18; color: #f9dedc; }
-nav a:focus-visible, .side-toggle:focus-visible { outline-color: #ff8a80; }
-/* Collapsed (icon only): rounded square instead of a circle */
-nav.collapsed .nav-links a { border-radius: 1rem; }

@@ -65,9 +65,9 @@ case "${JOBS}" in
 esac
 # The build date is taken once so the three outputs do not get different dates across midnight; override with BUILD_DATE=YYYYMMDD
 BUILD_DATE="${BUILD_DATE:-$(date +%Y%m%d)}"
-# First six characters of the commit; "nogit" when this is not a git repo or has no commit yet
+# First seven characters of the commit; "nogit" when this is not a git repo or has no commit yet
 if COMMIT_FULL="$(git -C "${SCRIPT_DIR}" rev-parse --verify HEAD 2>/dev/null)"; then
-    COMMIT_ID="${COMMIT_FULL:0:6}"
+    COMMIT_ID="${COMMIT_FULL:0:7}"
 else
     COMMIT_ID="nogit"
     echo "WARNING: cannot get the git commit; file names will use nogit"

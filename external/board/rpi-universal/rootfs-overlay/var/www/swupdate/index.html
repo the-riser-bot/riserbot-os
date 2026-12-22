@@ -10,6 +10,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>RiserBot</title>
   <link rel="icon" type="image/svg+xml" href="/riserbot-logo.svg">
+  <!-- Google Sans Flex from the Google Fonts CDN; offline it falls back to Roboto / system-ui (see --font-name in app.css) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600&display=swap">
   <link rel="stylesheet" href="/md3/styles.css">
   <link rel="stylesheet" href="/md3/components.css">
   <link rel="stylesheet" href="/theme.css">
@@ -21,18 +25,17 @@
 <div class="shell">
 <nav aria-label="Main">
   <a class="brand" href="https://github.com/the-riser-bot" target="_blank" rel="noopener noreferrer"
-     aria-label="RiserBot on GitHub" title="github.com/the-riser-bot"><img src="/riserbot-logo.svg" alt="RiserBot"></a>
+     aria-label="RiserBot on GitHub" title="github.com/the-riser-bot">
+    <img class="logo-full" src="/riserbot-logo.svg" alt="RiserBot"></a>
   <button type="button" class="nav-toggle" id="nav-toggle" aria-label="Toggle navigation" aria-expanded="false" aria-controls="nav-links">
     <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12"/></svg></button>
-  <button type="button" class="side-toggle" id="side-toggle" aria-label="Collapse sidebar" title="Collapse / expand sidebar">
-    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2.5 2.5h11v11h-11zM6.5 2.5v11"/></svg></button>
   <div class="nav-links" id="nav-links">
-  <a href="#info" data-route="info" title="System Info">
+  <a href="#info" data-route="info" title="Info">
     <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><path d="M8 7v4M8 4.75v.5"/></svg>
-    <span class="label">System Info</span></a>
-  <a href="#update" data-route="update" title="Firmware Update">
+    <span class="label">Info</span></a>
+  <a href="#update" data-route="update" title="Update">
     <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M8 11V2m0 0L4.5 5.5M8 2l3.5 3.5M2 10v4h12v-4"/></svg>
-    <span class="label">Firmware Update</span></a>
+    <span class="label">Update</span></a>
   <a href="#logs" data-route="logs" title="Logs">
     <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 2h10v12H3zM5.5 5.5h5M5.5 8h5M5.5 10.5h3"/></svg>
     <span class="label">Logs</span></a>
@@ -90,19 +93,17 @@
   <div class="cols">
   <section class="panel">
     <h4>Upgrade</h4>
-    <div class="bar" id="progress" role="progressbar" aria-label="Progress"
-         aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-      <span id="progress-text">Connecting...</span>
-      <span class="fill" id="progress-fill" aria-hidden="true">Connecting...</span>
-    </div>
+    <p class="progress-label" id="progress-text">Connecting...</p>
+    <div class="bar" id="progress" role="progressbar" aria-label="Progress" aria-labelledby="progress-text"
+         aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i class="fill"></i></div>
     <div class="row">
       <input type="file" id="file" accept=".swu" hidden>
-      <button type="button" class="md3-btn md3-btn--filled button-accent" id="choose">Choose File</button>
+      <button type="button" class="md3-btn md3-btn--filled-tonal btn-fixed" id="choose">Choose File</button>
       <span id="filename">No file chosen</span>
-      <button type="button" class="md3-btn md3-btn--filled button-accent" id="update" disabled>Update</button>
+      <button type="button" class="md3-btn md3-btn--filled btn-fixed" id="update" disabled>Update</button>
     </div>
     <div class="row restart-row" id="restart-row" hidden>
-      <button type="button" class="md3-btn md3-btn--filled button-accent" id="restart">Restart</button>
+      <button type="button" class="md3-btn md3-btn--filled btn-fixed" id="restart">Restart</button>
       <span>Restart to boot into the new version.</span>
     </div>
   </section>
@@ -125,13 +126,12 @@
   <div class="cols">
   <section class="panel">
     <div class="tools">
-      <label for="logfilter">Type</label>
-      <select id="logfilter">
+      <div class="field"><select id="logfilter">
         <option value="">All</option>
         <option value="riserbotd">riserbotd</option>
         <option value="frontend">frontend</option>
         <option value="ipc">ipc</option>
-      </select>
+      </select><label for="logfilter">Type</label></div>
       <span id="logs-note" class="muted">Last 14 days</span>
     </div>
     <p id="logs-empty" hidden>No logs</p>
