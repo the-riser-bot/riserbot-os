@@ -7,10 +7,10 @@
 #
 ################################################################################
 
-RISERBOTD_VERSION = v0.6.2
-# First 7 characters of the commit the tag points to (shown as v0.6.2-<commit> in the About page);
+RISERBOTD_VERSION = v0.7.0
+# First 7 characters of the commit the tag points to (shown as v0.7.0-<commit> in the About page);
 # the tarball has no .git, so it must be given.
-RISERBOTD_COMMIT = a6714fa
+RISERBOTD_COMMIT = 4da5d61
 RISERBOTD_SITE = $(call github,the-riser-bot,riserbot-backend,$(RISERBOTD_VERSION))
 
 # The project fetches mbedTLS with CMake FetchContent on the first configure, so the build needs network access.
