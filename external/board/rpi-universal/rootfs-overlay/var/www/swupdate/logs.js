@@ -145,7 +145,6 @@ function tailText(text, max) {
       dl.textContent = "Download";
       dl.href = "/logs/" + encodeURIComponent(f.name);
       dl.download = f.name;
-      dl.style.marginLeft = ".5rem";
       actions.append(view, dl);
     }
   }
