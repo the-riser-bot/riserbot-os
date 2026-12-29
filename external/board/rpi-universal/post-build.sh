@@ -5,12 +5,6 @@ TARGET_DIR="$1"
 BOARD_DIR="$(dirname "$0")"
 RPI_FW_DIR="${RPI_PREBUILT_FW_DIR:-${BR2_EXTERNAL_RPI_UNIVERSAL_PATH}/../out/rpi-firmware}"
 
-# sw-description needs the archive handler (boot-files.tar.gz); fail now instead of shipping an unusable .swu
-if ! grep -qs '^CONFIG_ARCHIVE=y$' "${BUILD_DIR}"/swupdate-*/.config; then
-    echo "Error: swupdate was built without CONFIG_ARCHIVE (is BR2_PACKAGE_LIBARCHIVE=y set?)"
-    exit 1
-fi
-
 echo ">>> [post-build] Installing Raspberry Pi prebuilt kernel modules..."
 if [ -d "${RPI_FW_DIR}/modules" ]; then
     mkdir -p "${TARGET_DIR}/lib/modules"
@@ -24,6 +18,16 @@ else
     echo "Error: not found: ${RPI_FW_DIR}/modules"
     exit 1
 fi
+
+echo ">>> [post-build] Packing the kernel / boot files into the rootfs (OTA writes them to the boot partition)..."
+# The boot partition is not A/B, so an OTA must update it together with the rootfs, or the kernel and the modules differ.
+# cmdline.txt (root= of the active slot) and config.txt are not included. It is a file inside the rootfs so that even an
+# older swupdate (shellscript handler only) can install it: swupdate-postinstall.sh unpacks it.
+BOOT_PACK_DIR="${BUILD_DIR}/rpi-boot-pack"
+"${BOARD_DIR}/stage-boot-files.sh" "${RPI_FW_DIR}" "${BOOT_PACK_DIR}"
+mkdir -p "${TARGET_DIR}/usr/share/riserbot"
+tar -C "${BOOT_PACK_DIR}" -czf "${TARGET_DIR}/usr/share/riserbot/boot-files.tar.gz" .
+rm -rf "${BOOT_PACK_DIR}"
 
 echo ">>> [post-build] Writing version string /etc/riserbot-version (${BUILD_ID:-unknown})..."
 printf '%s\n' "${BUILD_ID:-unknown}" > "${TARGET_DIR}/etc/riserbot-version"

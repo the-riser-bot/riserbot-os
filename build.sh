@@ -80,17 +80,12 @@ mkdir -p "${BUILD_OUT_DIR}" "${DL_DIR}" "${ARTIFACTS_DIR}"
 
 # SWUpdate config: start from the Buildroot default and enable the shellscript handler that sw-description needs
 SWUPDATE_CONFIG_OUT="${BUILD_OUT_DIR}/swupdate.config"
-# and the archive handler that unpacks the kernel / boot files onto the boot partition
-sed -e 's/^# CONFIG_SHELLSCRIPTHANDLER is not set$/CONFIG_SHELLSCRIPTHANDLER=y/' \
-    -e '/^CONFIG_ARCHIVE=/d' -e '/^# CONFIG_ARCHIVE is not set$/d' \
+sed 's/^# CONFIG_SHELLSCRIPTHANDLER is not set$/CONFIG_SHELLSCRIPTHANDLER=y/' \
     "${BUILDROOT_DIR}/package/swupdate/swupdate.config" > "${SWUPDATE_CONFIG_OUT}.tmp"
 if ! grep -q '^CONFIG_SHELLSCRIPTHANDLER=y$' "${SWUPDATE_CONFIG_OUT}.tmp"; then
     echo "ERROR: cannot enable CONFIG_SHELLSCRIPTHANDLER in the Buildroot swupdate.config"
     exit 1
 fi
-# The Buildroot default has no CONFIG_ARCHIVE line at all (the option only shows up when libarchive is present), so append it;
-# Buildroot passes HAVE_LIBARCHIVE=y when BR2_PACKAGE_LIBARCHIVE=y, which makes the option valid.
-echo 'CONFIG_ARCHIVE=y' >> "${SWUPDATE_CONFIG_OUT}.tmp"
 # Keep the file's mtime when the content is unchanged, so a re-run does not make swupdate reconfigure
 if cmp -s "${SWUPDATE_CONFIG_OUT}.tmp" "${SWUPDATE_CONFIG_OUT}"; then
     rm -f "${SWUPDATE_CONFIG_OUT}.tmp"

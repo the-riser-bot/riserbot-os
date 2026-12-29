@@ -71,7 +71,7 @@ jobs:
       - name: Set execute permissions
         run: |
           chmod +x download.sh build.sh \
-            external/board/rpi-universal/post-build.sh \
+            external/board/rpi-universal/post-build.sh external/board/rpi-universal/stage-boot-files.sh \
             external/board/rpi-universal/post-image.sh \
             external/board/rpi-universal/rootfs-overlay/etc/init.d/S90swupdate \
             external/board/rpi-universal/rootfs-overlay/usr/local/bin/swupdate-postinstall.sh
