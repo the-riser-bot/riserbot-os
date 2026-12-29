@@ -33,7 +33,7 @@ mount -o ro "${TARGET_DEV}" "${NEWROOT}"
 BOOT_PACK="${NEWROOT}/usr/share/riserbot/boot-files.tar.gz"
 if [ -f "${BOOT_PACK}" ]; then
     echo "Updating the boot partition (kernel, dtb, overlays)..."
-    if ! tar -xzf "${BOOT_PACK}" -o -C "${BOOT_MNT}"; then
+    if ! gzip -dc "${BOOT_PACK}" | tar -x -o -C "${BOOT_MNT}"; then
         umount "${NEWROOT}" || true
         echo "Error: cannot unpack the boot files"
         exit 1
