@@ -80,10 +80,16 @@ mkdir -p "${BUILD_OUT_DIR}" "${DL_DIR}" "${ARTIFACTS_DIR}"
 
 # SWUpdate config: start from the Buildroot default and enable the shellscript handler that sw-description needs
 SWUPDATE_CONFIG_OUT="${BUILD_OUT_DIR}/swupdate.config"
-sed 's/^# CONFIG_SHELLSCRIPTHANDLER is not set$/CONFIG_SHELLSCRIPTHANDLER=y/' \
+# and the archive handler that unpacks the kernel / boot files onto the boot partition
+sed -e 's/^# CONFIG_SHELLSCRIPTHANDLER is not set$/CONFIG_SHELLSCRIPTHANDLER=y/' \
+    -e 's/^# CONFIG_ARCHIVE is not set$/CONFIG_ARCHIVE=y/' \
     "${BUILDROOT_DIR}/package/swupdate/swupdate.config" > "${SWUPDATE_CONFIG_OUT}.tmp"
 if ! grep -q '^CONFIG_SHELLSCRIPTHANDLER=y$' "${SWUPDATE_CONFIG_OUT}.tmp"; then
     echo "ERROR: cannot enable CONFIG_SHELLSCRIPTHANDLER in the Buildroot swupdate.config"
+    exit 1
+fi
+if ! grep -q '^CONFIG_ARCHIVE=y$' "${SWUPDATE_CONFIG_OUT}.tmp"; then
+    echo "ERROR: cannot enable CONFIG_ARCHIVE in the Buildroot swupdate.config"
     exit 1
 fi
 # Keep the file's mtime when the content is unchanged, so a re-run does not make swupdate reconfigure

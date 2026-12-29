@@ -10,6 +10,13 @@
                         "type": "raw",
                         "compressed": "zlib",
                         "device": "/dev/mmcblk0p2"
+                    },
+                    {
+                        "filename": "boot-files.tar.gz",
+                        "type": "archive",
+                        "device": "/dev/mmcblk0p1",
+                        "filesystem": "vfat",
+                        "path": "/"
                     }
                 ],
                 "scripts": [
@@ -28,6 +35,13 @@
                         "type": "raw",
                         "compressed": "zlib",
                         "device": "/dev/mmcblk0p3"
+                    },
+                    {
+                        "filename": "boot-files.tar.gz",
+                        "type": "archive",
+                        "device": "/dev/mmcblk0p1",
+                        "filesystem": "vfat",
+                        "path": "/"
                     }
                 ],
                 "scripts": [

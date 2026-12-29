@@ -52,6 +52,8 @@ BR2_PACKAGE_E2FSPROGS_RESIZE2FS=y
 BR2_PACKAGE_SWUPDATE=y
 BR2_PACKAGE_SWUPDATE_CONFIG="$(BASE_DIR)/swupdate.config"
 BR2_PACKAGE_ZLIB=y
+# LIBARCHIVE: the archive handler unpacks boot-files.tar.gz onto the boot partition
+BR2_PACKAGE_LIBARCHIVE=y
 BR2_PACKAGE_SWUPDATE_WEBSERVER=y
 # Do not install the default SWUpdate web page (BR2_PACKAGE_SWUPDATE_INSTALL_WEBSITE); use /var/www/swupdate from the rootfs overlay instead
 BR2_PACKAGE_E2FSPROGS=y

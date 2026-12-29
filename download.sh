@@ -21,7 +21,9 @@ BUILDROOT_REPO="${BUILDROOT_REPO:-https://gitlab.com/buildroot.org/buildroot.git
 BUILDROOT_BRANCH="${BUILDROOT_BRANCH:-2025.02.x}"
 
 RPI_FW_REPO="${RPI_FW_REPO:-https://github.com/raspberrypi/firmware.git}"
-RPI_FW_BRANCH="${RPI_FW_BRANCH:-master}"
+# Pinned to a commit (kernel 6.18.70). The kernel, modules and dtbs all come from this one commit; following master
+# would change the kernel on every build. To upgrade: change RPI_FW_REV to a commit of the firmware repo.
+RPI_FW_REV="${RPI_FW_REV:-9e4cd2592a1012a79b70e1abe6ed71953c4a0c37}"
 
 echo "============================================================"
 echo "[1/3] Fetching Buildroot LTS (${BUILDROOT_BRANCH})..."
@@ -36,23 +38,20 @@ fi
 
 echo ""
 echo "============================================================"
-echo "[2/3] Fetching the Raspberry Pi prebuilt kernel and firmware (${RPI_FW_BRANCH})..."
+echo "[2/3] Fetching the Raspberry Pi prebuilt kernel and firmware (${RPI_FW_REV:0:7})..."
 echo "      (sparse-checkout: only boot/ and modules/ are downloaded)"
 echo "============================================================"
-if [ -d "${RPI_FW_DIR}/.git" ]; then
-    echo "Existing rpi-firmware directory found, updating..."
-    git -C "${RPI_FW_DIR}" fetch --depth 1 origin "${RPI_FW_BRANCH}"
-    git -C "${RPI_FW_DIR}" checkout -f FETCH_HEAD
-else
-    git clone \
-        --depth 1 \
-        --filter=blob:none \
-        --sparse \
-        --branch "${RPI_FW_BRANCH}" \
-        "${RPI_FW_REPO}" \
-        "${RPI_FW_DIR}"
+if [ ! -d "${RPI_FW_DIR}/.git" ]; then
+    rm -rf "${RPI_FW_DIR}"
+    git init -q "${RPI_FW_DIR}"
+    git -C "${RPI_FW_DIR}" remote add origin "${RPI_FW_REPO}"
     git -C "${RPI_FW_DIR}" sparse-checkout set boot modules
+else
+    echo "Existing rpi-firmware directory found, moving it to ${RPI_FW_REV:0:7}..."
 fi
+git -C "${RPI_FW_DIR}" fetch --depth 1 --filter=blob:none origin "${RPI_FW_REV}"
+git -C "${RPI_FW_DIR}" checkout -f FETCH_HEAD
+echo "rpi-firmware: $(git -C "${RPI_FW_DIR}" rev-parse HEAD)"
 
 echo ""
 echo "============================================================"

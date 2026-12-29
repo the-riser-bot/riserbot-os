@@ -97,12 +97,15 @@ rm -rf "${SWU_STAGE_DIR}"
 mkdir -p "${SWU_STAGE_DIR}"
 
 gzip -c -9 "${BINARIES_DIR}/rootfs.ext4" > "${SWU_STAGE_DIR}/rootfs.ext4.gz"
+# Kernel, dtbs, overlays and firmware go along, so the kernel always matches the modules in the new rootfs.
+# cmdline.txt (root= of the active slot) and config.txt (may be edited on the card) are left alone.
+tar -C "${BOOT_STAGE_DIR}" --exclude=./cmdline.txt --exclude=./config.txt -czf "${SWU_STAGE_DIR}/boot-files.tar.gz" .
 cp -f "${BOARD_DIR}/sw-description" "${SWU_STAGE_DIR}/sw-description"
 cp -f "${BOARD_DIR}/rootfs-overlay/usr/local/bin/swupdate-postinstall.sh" "${SWU_STAGE_DIR}/swupdate-postinstall.sh"
 
 (
     cd "${SWU_STAGE_DIR}"
-    printf "sw-description\nrootfs.ext4.gz\nswupdate-postinstall.sh\n" | cpio -ov -H crc > "${BINARIES_DIR}/riserbot-os.swu"
+    printf "sw-description\nrootfs.ext4.gz\nboot-files.tar.gz\nswupdate-postinstall.sh\n" | cpio -ov -H crc > "${BINARIES_DIR}/riserbot-os.swu"
 )
 
 echo ">>> [post-image] Done!"
