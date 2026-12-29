@@ -5,6 +5,12 @@ TARGET_DIR="$1"
 BOARD_DIR="$(dirname "$0")"
 RPI_FW_DIR="${RPI_PREBUILT_FW_DIR:-${BR2_EXTERNAL_RPI_UNIVERSAL_PATH}/../out/rpi-firmware}"
 
+# sw-description needs the archive handler (boot-files.tar.gz); fail now instead of shipping an unusable .swu
+if ! grep -qs '^CONFIG_ARCHIVE=y$' "${BUILD_DIR}"/swupdate-*/.config; then
+    echo "Error: swupdate was built without CONFIG_ARCHIVE (is BR2_PACKAGE_LIBARCHIVE=y set?)"
+    exit 1
+fi
+
 echo ">>> [post-build] Installing Raspberry Pi prebuilt kernel modules..."
 if [ -d "${RPI_FW_DIR}/modules" ]; then
     mkdir -p "${TARGET_DIR}/lib/modules"
